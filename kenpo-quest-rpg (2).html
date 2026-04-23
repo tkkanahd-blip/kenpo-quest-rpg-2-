@@ -1,0 +1,1994 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>憲法クエスト ～自由の王国を救え～</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=M+PLUS+Rounded+1c:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0f0a20;--bg2:#1a1535;--bg3:#241e48;
+  --panel:rgba(30,24,60,.97);--panel2:rgba(40,32,75,.95);
+  --border:#4a3d80;--border2:#6a5aaa;--border-gold:rgba(220,170,60,.5);
+  --ink:#f0eaff;--ink2:#c8bce8;--ink3:#9080c0;
+  --gold:#f8d040;--gold2:#ffea80;--gold-glow:rgba(248,208,64,.5);
+  --red:#ff5a7a;--red-bg:rgba(255,90,122,.15);
+  --blue:#6aaaf8;--blue-bg:rgba(106,170,248,.12);
+  --green:#5ae890;--green-bg:rgba(90,232,144,.12);
+  --purple:#b89aff;
+  --orange:#ffa040;
+  --hp-col:#f05050;--mp-col:#4090f8;--xp-col:#f0c020;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);}
+body{font-family:'M PLUS Rounded 1c',sans-serif;color:var(--ink);}
+
+/* ========== SCREENS ========== */
+.screen{display:none;position:absolute;inset:0;}
+.screen.active{display:flex;}
+
+/* ========== TITLE SCREEN ========== */
+#s-title{
+  flex-direction:column;align-items:center;justify-content:center;
+  background:radial-gradient(ellipse 100% 80% at 50% 0%,#2a1060 0%,var(--bg) 70%);
+  gap:24px;padding:32px;text-align:center;
+}
+.title-stars{position:absolute;inset:0;overflow:hidden;pointer-events:none;}
+.title-star{position:absolute;border-radius:50%;background:white;animation:twinkle linear infinite;}
+@keyframes twinkle{0%,100%{opacity:.1}50%{opacity:1}}
+.title-emblem{display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 0 40px var(--gold-glow));animation:float 3s ease-in-out infinite;}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-16px)}}
+.title-logo{
+  font-family:'Cinzel',serif;font-size:clamp(1.8rem,4vw,3.2rem);
+  color:var(--gold2);text-shadow:0 0 40px var(--gold-glow),0 0 80px rgba(245,200,66,.2);
+  letter-spacing:.1em;line-height:1.2;
+}
+.title-sub{font-size:.9rem;color:var(--ink3);letter-spacing:.25em;margin-top:4px;}
+.story-scroll{
+  max-width:520px;width:100%;
+  background:linear-gradient(135deg,rgba(28,18,60,.9),rgba(16,10,36,.95));
+  border:1px solid var(--border-gold);border-radius:16px;padding:20px 24px;
+  font-size:.88rem;color:var(--ink2);line-height:2.4;text-align:left;
+  box-shadow:0 0 40px rgba(100,50,200,.15),inset 0 0 30px rgba(0,0,0,.3);
+  position:relative;
+}
+.story-scroll::before{content:'◈ プロローグ ◈';position:absolute;top:-10px;left:50%;transform:translateX(-50%);
+  font-family:'Cinzel',serif;font-size:.7rem;color:var(--gold);background:var(--bg);padding:0 12px;letter-spacing:.15em;}
+.btn-newgame,.btn-continue{
+  padding:14px 48px;border-radius:30px;border:none;cursor:pointer;
+  font-family:'M PLUS Rounded 1c',sans-serif;font-size:1rem;font-weight:800;
+  transition:all .3s;letter-spacing:.05em;
+}
+.btn-newgame{
+  background:linear-gradient(135deg,#7c3aed,#4f46e5);color:white;
+  box-shadow:0 0 30px rgba(124,58,237,.5);animation:btnGlow 2s ease-in-out infinite;
+}
+@keyframes btnGlow{0%,100%{box-shadow:0 0 30px rgba(124,58,237,.5)}50%{box-shadow:0 0 50px rgba(124,58,237,.8),0 0 80px rgba(124,58,237,.3)}}
+.btn-newgame:hover{transform:translateY(-3px);}
+.btn-continue{background:rgba(255,255,255,.08);color:var(--ink2);border:1px solid var(--border2);}
+.btn-continue:hover{background:rgba(255,255,255,.14);}
+.btn-continue:disabled{opacity:.3;cursor:default;}
+
+/* ========== GAME LAYOUT ========== */
+#s-game{flex-direction:column;background:var(--bg);}
+
+/* HUD上部 */
+.hud-top{
+  display:grid;grid-template-columns:1fr auto 1fr;align-items:center;
+  background:linear-gradient(180deg,rgba(18,12,36,.98),rgba(22,16,44,.95));
+  border-bottom:1px solid var(--border);padding:6px 12px;gap:8px;
+  flex-shrink:0;
+}
+.hud-left{display:flex;align-items:center;gap:8px;}
+.hud-portrait{
+  width:42px;height:42px;border-radius:50%;
+  border:2px solid var(--border-gold);
+  background:radial-gradient(circle at 40% 35%,#3d2870,#1a1040);
+  display:flex;align-items:center;justify-content:center;overflow:hidden;
+  box-shadow:0 0 12px rgba(196,147,58,.3);flex-shrink:0;
+}
+.hud-stats{display:flex;flex-direction:column;gap:3px;}
+.stat-row{display:flex;align-items:center;gap:5px;}
+.stat-lbl{font-size:.55rem;font-weight:800;color:var(--ink3);width:20px;letter-spacing:.05em;}
+.stat-bar{width:90px;height:6px;border-radius:99px;background:rgba(0,0,0,.5);overflow:hidden;border:1px solid rgba(255,255,255,.06);}
+.stat-fill{height:100%;border-radius:99px;transition:width .5s;}
+.hp-bar{background:linear-gradient(90deg,#991b1b,var(--hp-col));box-shadow:0 0 6px rgba(239,68,68,.4);}
+.mp-bar{background:linear-gradient(90deg,#1e3a8a,var(--mp-col));box-shadow:0 0 6px rgba(59,130,246,.4);}
+.xp-bar{background:linear-gradient(90deg,#78350f,var(--xp-col));box-shadow:0 0 6px rgba(234,179,8,.3);}
+.stat-val{font-size:.55rem;color:var(--ink2);white-space:nowrap;}
+.hud-center{text-align:center;}
+.area-name{font-family:'Cinzel',serif;font-size:.75rem;color:var(--gold2);letter-spacing:.15em;text-shadow:0 0 10px var(--gold-glow);}
+.hud-right{display:flex;justify-content:flex-end;align-items:center;gap:10px;}
+.lv-badge{
+  font-family:'Cinzel',serif;background:linear-gradient(135deg,rgba(196,147,58,.3),rgba(139,105,20,.4));
+  color:var(--gold2);font-size:.75rem;font-weight:700;padding:3px 12px;border-radius:20px;
+  border:1px solid var(--border-gold);text-shadow:0 0 8px var(--gold-glow);
+}
+.gold-display{font-size:.75rem;color:var(--gold);font-weight:800;}
+
+/* メインゲームエリア */
+.game-main{display:flex;flex:1;overflow:hidden;min-height:0;}
+
+/* マップ */
+#map-canvas{display:block;image-rendering:pixelated;cursor:default;flex-shrink:0;}
+
+/* サイドパネル */
+.side-panel{
+  width:220px;flex-shrink:0;
+  background:linear-gradient(180deg,rgba(22,16,40,.98),rgba(16,10,32,.99));
+  border-left:1px solid var(--border);
+  display:flex;flex-direction:column;gap:0;overflow:hidden;
+}
+.side-section{border-bottom:1px solid var(--border);padding:10px 12px;}
+.side-title{font-family:'Cinzel',serif;font-size:.65rem;color:var(--gold);letter-spacing:.2em;margin-bottom:7px;opacity:.8;}
+.mini-map-wrap{position:relative;}
+#mini-canvas{display:block;border-radius:6px;border:1px solid var(--border);}
+.key-guide{display:grid;grid-template-columns:1fr 1fr;gap:3px;}
+.key-item{display:flex;align-items:center;gap:4px;font-size:.62rem;color:var(--ink3);}
+.key-badge{background:rgba(255,255,255,.08);border:1px solid var(--border2);border-radius:4px;padding:1px 5px;font-size:.58rem;font-weight:800;color:var(--ink2);}
+.quest-list{display:flex;flex-direction:column;gap:4px;}
+.quest-item{
+  font-size:.67rem;color:var(--ink2);padding:5px 8px;border-radius:6px;
+  background:rgba(255,255,255,.03);border:1px solid var(--border);line-height:1.6;
+}
+.quest-item.done{color:var(--green);border-color:rgba(74,222,128,.2);}
+.quest-item.active{color:var(--gold);border-color:var(--border-gold);}
+.badge-area{display:flex;flex-wrap:wrap;gap:4px;}
+.badge-chip{
+  font-size:.6rem;padding:2px 6px;border-radius:6px;
+  background:rgba(196,147,58,.1);border:1px solid var(--border-gold);color:var(--gold);
+}
+
+/* ナレーションボックス */
+.narration-box{
+  flex-shrink:0;
+  background:linear-gradient(180deg,rgba(18,12,38,.98),rgba(12,8,28,.99));
+  border-top:1px solid var(--border-gold);
+  padding:10px 16px;min-height:72px;
+  display:flex;align-items:flex-start;gap:10px;
+}
+.narr-face{font-size:1.8rem;flex-shrink:0;filter:drop-shadow(0 0 8px rgba(245,200,66,.4));}
+.narr-name{font-family:'Cinzel',serif;font-size:.6rem;color:var(--gold);letter-spacing:.1em;margin-bottom:3px;}
+.narr-text{font-size:.8rem;color:var(--ink2);line-height:1.9;}
+#narr-cursor{display:inline-block;animation:blink .7s step-end infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+
+/* ========== BATTLE SCREEN ========== */
+#s-battle{
+  flex-direction:column;align-items:center;justify-content:center;
+  background:radial-gradient(ellipse 80% 60% at 50% 30%,#281040 0%,var(--bg) 70%);
+  padding:16px;gap:10px;
+}
+.battle-stage{
+  width:100%;max-width:680px;
+  background:linear-gradient(180deg,#100428 0%,#0c0520 60%,#080318 100%);
+  border:2px solid rgba(180,100,255,.4);border-radius:16px;overflow:hidden;
+  position:relative;height:220px;
+  box-shadow:0 8px 40px rgba(0,0,0,.8),0 0 60px rgba(120,60,220,.2),inset 0 0 60px rgba(0,0,0,.5);
+  transition:box-shadow .3s;
+}
+.battle-stage.shake{animation:stageShake .4s ease;}
+@keyframes stageShake{0%,100%{transform:none}20%{transform:translateX(-6px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(4px)}}
+.battle-stage.hit-flash{animation:hitFlashStage .3s ease;}
+@keyframes hitFlashStage{0%{filter:none}30%{filter:brightness(2) hue-rotate(180deg)}100%{filter:none}}
+/* バトル背景 */
+.battle-bg-stars{position:absolute;inset:0;
+  background:radial-gradient(ellipse 80% 60% at 50% 80%,rgba(60,20,100,.8),transparent),
+    radial-gradient(ellipse 40% 30% at 20% 50%,rgba(30,10,80,.6),transparent),
+    radial-gradient(ellipse 40% 30% at 80% 50%,rgba(80,20,60,.5),transparent);
+  background-image:radial-gradient(1px 1px at 10% 20%,rgba(255,255,255,.7),transparent),
+    radial-gradient(2px 2px at 25% 40%,rgba(200,180,255,.6),transparent),
+    radial-gradient(1px 1px at 45% 15%,rgba(255,240,150,.6),transparent),
+    radial-gradient(2px 2px at 65% 65%,rgba(255,255,255,.5),transparent),
+    radial-gradient(1px 1px at 85% 30%,rgba(200,180,255,.7),transparent),
+    radial-gradient(1px 1px at 15% 75%,rgba(255,200,100,.5),transparent),
+    radial-gradient(2px 2px at 75% 85%,rgba(150,200,255,.4),transparent);}
+.battle-ground{position:absolute;bottom:0;left:0;right:0;height:40px;
+  background:linear-gradient(180deg,rgba(60,30,100,.6),rgba(20,10,40,.9));
+  border-top:2px solid rgba(140,80,255,.4);}
+.b-fighter{position:absolute;bottom:36px;display:flex;flex-direction:column;align-items:center;gap:2px;}
+.b-hero{left:60px;}
+.b-enemy{right:60px;}
+.b-sprite{width:64px;height:72px;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 0 16px rgba(167,139,250,.5));}
+.b-enemy .b-sprite{filter:drop-shadow(0 0 16px rgba(255,77,109,.6));width:64px;height:72px;}
+.b-name{font-size:.58rem;font-weight:800;color:rgba(255,255,255,.7);text-shadow:1px 1px 4px rgba(0,0,0,.9);}
+.b-hp-bar-wrap{position:absolute;top:10px;left:8px;right:8px;display:flex;justify-content:space-between;gap:8px;}
+.b-hp-wrap{display:flex;flex-direction:column;gap:2px;width:48%;}
+.b-hp-label{font-size:.55rem;color:rgba(255,255,255,.5);letter-spacing:.08em;}
+.b-hp-track{height:8px;border-radius:99px;background:rgba(0,0,0,.6);overflow:hidden;border:1px solid rgba(255,255,255,.1);}
+.b-hp-fill{height:100%;border-radius:99px;transition:width .5s;background:linear-gradient(90deg,#991b1b,var(--hp-col));box-shadow:0 0 6px rgba(239,68,68,.5);}
+.b-enemy-hp .b-hp-fill{background:linear-gradient(90deg,#7f1d1d,#dc2626);}
+.b-hp-text{font-size:.55rem;color:rgba(255,255,255,.6);text-align:right;}
+.fdmg{position:absolute;font-family:'Cinzel',serif;font-size:2rem;font-weight:800;
+  pointer-events:none;animation:dmgRise 1.1s ease forwards;z-index:30;}
+.fdmg.hero-dmg{color:var(--gold);text-shadow:0 0 12px var(--gold-glow);left:40%;}
+.fdmg.enemy-dmg{color:var(--red);text-shadow:0 0 12px rgba(255,77,109,.7);left:15%;}
+@keyframes dmgRise{0%{opacity:1;transform:translateY(0) scale(1)}30%{transform:translateY(-20px) scale(1.2)}100%{opacity:0;transform:translateY(-80px) scale(.8)}}
+@keyframes effectPop{0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}30%{opacity:1;transform:translate(-50%,-50%) scale(1.3)}60%{opacity:1;transform:translate(-50%,-60%) scale(1)}100%{opacity:0;transform:translate(-50%,-80%) scale(.9)}}
+.do-atk{animation:atkAnim .5s ease!important;}
+.do-atk svg{animation:atkAnim .5s ease!important;}
+@keyframes atkAnim{0%{transform:none}35%{transform:translateX(60px) scaleX(-1)}70%{transform:translateX(-8px)}100%{transform:none}}
+.b-enemy .do-atk{animation:enemyAtk .5s ease!important;}
+@keyframes enemyAtk{0%{transform:none}35%{transform:translateX(-60px)}70%{transform:translateX(8px)}100%{transform:none}}
+.do-hit{animation:hitFlash .45s ease!important;}
+@keyframes hitFlash{0%{}20%{filter:brightness(4) saturate(0)}100%{filter:none}}
+.do-die{animation:dieFall .8s ease forwards!important;}
+@keyframes dieFall{100%{transform:translateY(40px) rotate(25deg) scale(.3);opacity:0}}
+.boss-enter{animation:bossEntry .7s cubic-bezier(.34,1.56,.64,1)!important;}
+@keyframes bossEntry{0%{transform:scale(0) rotate(-20deg);filter:brightness(5)}60%{transform:scale(1.2)}100%{transform:none;filter:none}}
+
+/* バトルUI */
+.battle-ui{width:100%;max-width:680px;display:flex;flex-direction:column;gap:8px;}
+.battle-info{
+  background:var(--panel);border:1px solid var(--border);border-radius:12px;
+  padding:10px 14px;min-height:70px;
+}
+.battle-scene-text{font-size:.82rem;color:var(--ink2);line-height:1.9;}
+.battle-enemy-line{font-size:.84rem;color:var(--red);margin-top:3px;text-shadow:0 0 8px rgba(255,77,109,.3);}
+.battle-ok{font-size:.84rem;color:var(--green);text-shadow:0 0 8px rgba(74,222,128,.3);}
+.battle-ng{font-size:.84rem;color:var(--red);}
+.law-tag{display:inline-block;background:rgba(196,147,58,.15);color:var(--gold2);
+  font-size:.64rem;font-weight:800;padding:2px 8px;border-radius:6px;margin-bottom:4px;
+  border:1px solid var(--border-gold);}
+.battle-choices{display:grid;grid-template-columns:1fr 1fr;gap:7px;}
+.choice-btn{
+  background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:10px;
+  padding:11px 10px;font-family:'M PLUS Rounded 1c',sans-serif;font-size:.78rem;
+  font-weight:700;color:var(--ink2);cursor:pointer;text-align:left;
+  line-height:1.5;transition:all .2s;display:flex;align-items:flex-start;gap:7px;
+}
+.choice-btn:hover:not(.off){background:rgba(255,255,255,.09);border-color:var(--border2);transform:translateY(-1px);}
+.choice-btn .c-letter{
+  flex-shrink:0;width:22px;height:22px;border-radius:5px;
+  background:rgba(196,147,58,.2);color:var(--gold2);font-size:.7rem;font-weight:800;
+  display:flex;align-items:center;justify-content:center;border:1px solid var(--border-gold);
+}
+.choice-btn.correct{border-color:var(--green);background:var(--green-bg);color:var(--green);box-shadow:0 0 14px rgba(74,222,128,.3);}
+.choice-btn.wrong{border-color:var(--red);background:var(--red-bg);color:var(--red);}
+.choice-btn.reveal{border-color:var(--green);opacity:.5;}
+.choice-btn.off{pointer-events:none;}
+.battle-next-btn{
+  width:100%;padding:11px;border-radius:20px;border:none;cursor:pointer;
+  background:linear-gradient(135deg,rgba(124,58,237,.7),rgba(109,40,217,.9));
+  color:white;font-family:'M PLUS Rounded 1c',sans-serif;font-size:.88rem;font-weight:800;
+  box-shadow:0 0 18px rgba(124,58,237,.4);transition:all .2s;display:none;
+}
+.battle-next-btn:hover{box-shadow:0 0 28px rgba(124,58,237,.6);transform:translateY(-1px);}
+.battle-status{display:flex;align-items:center;gap:8px;font-size:.7rem;color:var(--ink3);}
+.b-prog-dots{display:flex;gap:4px;}
+.b-dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.1);border:1px solid var(--border);transition:all .3s;}
+.b-dot.done{background:var(--green);box-shadow:0 0 5px rgba(74,222,128,.5);}
+.b-dot.cur{background:var(--gold);box-shadow:0 0 8px var(--gold-glow);transform:scale(1.3);}
+
+/* バトル結果 */
+#s-battle-result{
+  flex-direction:column;align-items:center;justify-content:center;
+  background:radial-gradient(ellipse 80% 60% at 50% 30%,#281040 0%,var(--bg) 70%);
+  padding:20px;gap:12px;
+}
+.result-box{
+  width:100%;max-width:500px;
+  background:var(--panel);border:1px solid var(--border-gold);border-radius:20px;
+  padding:28px 24px;text-align:center;
+  box-shadow:0 0 60px rgba(196,147,58,.15),0 16px 48px rgba(0,0,0,.7);
+}
+.result-icon{font-size:4rem;filter:drop-shadow(0 0 20px var(--gold-glow));animation:resultPop .5s cubic-bezier(.34,1.56,.64,1);}
+@keyframes resultPop{0%{transform:scale(0) rotate(-15deg)}100%{transform:none}}
+.result-title{font-family:'Cinzel',serif;font-size:1.8rem;color:var(--gold2);margin:10px 0 4px;text-shadow:0 0 20px var(--gold-glow);}
+.result-table{background:rgba(0,0,0,.3);border:1px solid var(--border);border-radius:10px;padding:10px;margin:12px 0;text-align:left;}
+.r-row{display:flex;justify-content:space-between;font-size:.78rem;padding:4px 0;border-bottom:1px solid var(--border);}
+.r-row:last-child{border-bottom:none;}
+.r-val{font-weight:800;color:var(--gold);}
+.r-val.ok{color:var(--green);}
+.result-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px;}
+.rbtn{padding:10px 24px;border-radius:20px;border:none;cursor:pointer;font-family:'M PLUS Rounded 1c',sans-serif;font-size:.84rem;font-weight:800;transition:all .2s;}
+.rbtn-gold{background:linear-gradient(135deg,rgba(196,147,58,.6),rgba(139,105,20,.8));color:var(--gold2);border:1px solid var(--border-gold);box-shadow:0 0 14px rgba(196,147,58,.3);}
+.rbtn-plain{background:rgba(255,255,255,.07);color:var(--ink2);border:1px solid var(--border2);}
+.rbtn:hover{transform:translateY(-2px);}
+
+/* ========== DIALOG (宝箱/NPC) ========== */
+#s-dialog{
+  flex-direction:column;align-items:center;justify-content:flex-end;
+  background:transparent;pointer-events:none;
+}
+#s-dialog.active{pointer-events:all;}
+.dialog-overlay{position:absolute;inset:0;background:rgba(0,0,0,.5);cursor:pointer;}
+.dialog-box{
+  position:relative;z-index:10;width:100%;max-width:680px;margin:0 auto 0;
+  background:linear-gradient(135deg,rgba(20,14,42,.98),rgba(12,8,28,.99));
+  border:1px solid var(--border-gold);border-bottom:none;border-radius:20px 20px 0 0;
+  padding:20px 24px 28px;
+  box-shadow:0 -8px 40px rgba(0,0,0,.6),inset 0 1px 0 rgba(196,147,58,.1);
+  animation:slideUp .3s ease;
+}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:none}}
+.dialog-speaker{font-family:'Cinzel',serif;font-size:.65rem;color:var(--gold);letter-spacing:.15em;margin-bottom:6px;}
+.dialog-text{font-size:.85rem;color:var(--ink2);line-height:2.2;margin-bottom:14px;}
+.dialog-choices{display:flex;flex-direction:column;gap:6px;}
+.dialog-btn{
+  background:rgba(255,255,255,.05);border:1px solid var(--border2);border-radius:10px;
+  padding:10px 14px;font-family:'M PLUS Rounded 1c',sans-serif;font-size:.82rem;
+  font-weight:700;color:var(--ink);cursor:pointer;text-align:left;transition:all .2s;
+}
+.dialog-btn:hover{background:rgba(255,255,255,.1);border-color:var(--purple);color:var(--purple);}
+
+/* ========== LEVEL UP OVERLAY ========== */
+#lvup-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:900;
+  display:none;align-items:center;justify-content:center;backdrop-filter:blur(4px);
+}
+#lvup-overlay.show{display:flex;}
+.lvup-box{
+  background:var(--panel2);border:1px solid var(--border-gold);border-radius:24px;
+  padding:28px 24px;text-align:center;max-width:300px;width:90%;
+  box-shadow:0 0 80px rgba(196,147,58,.3),0 20px 60px rgba(0,0,0,.7);
+  animation:lvPop .5s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes lvPop{0%{transform:scale(.4) rotate(-10deg);opacity:0}100%{transform:none;opacity:1}}
+.lvup-title{font-family:'Cinzel',serif;font-size:1.8rem;color:var(--gold2);margin-bottom:8px;text-shadow:0 0 20px var(--gold-glow);}
+.lvup-table{background:rgba(0,0,0,.3);border:1px solid var(--border);border-radius:10px;padding:10px;margin:10px 0;text-align:left;}
+.lv-r{display:flex;justify-content:space-between;font-size:.78rem;padding:3px 0;border-bottom:1px solid var(--border);}
+.lv-r:last-child{border-bottom:none;}
+.lv-plus{color:var(--green);font-weight:800;}
+.lvup-btn{
+  width:100%;padding:11px;background:linear-gradient(135deg,rgba(196,147,58,.5),rgba(139,105,20,.7));
+  color:var(--gold2);border:1px solid var(--border-gold);border-radius:20px;
+  font-family:'M PLUS Rounded 1c',sans-serif;font-size:.88rem;font-weight:800;cursor:pointer;
+  box-shadow:0 0 14px rgba(196,147,58,.3);transition:all .2s;margin-top:4px;
+}
+.lvup-btn:hover{box-shadow:0 0 24px rgba(196,147,58,.5);}
+
+/* ========== MISSION (問題) ========== */
+#s-mission{
+  flex-direction:column;align-items:center;justify-content:center;
+  background:radial-gradient(ellipse 80% 70% at 50% 40%,#141a48 0%,var(--bg) 70%);
+  padding:16px;gap:10px;overflow-y:auto;
+}
+.mission-header{width:100%;max-width:640px;display:flex;align-items:center;gap:10px;}
+.mission-zone-tag{
+  font-family:'Cinzel',serif;font-size:.65rem;padding:3px 12px;border-radius:20px;
+  font-weight:700;letter-spacing:.1em;
+}
+.zone-shuken{background:rgba(245,200,66,.1);color:var(--gold);border:1px solid rgba(245,200,66,.3);}
+.zone-jinken{background:rgba(91,156,246,.1);color:var(--blue);border:1px solid rgba(91,156,246,.3);}
+.zone-heiwa{background:rgba(74,222,128,.1);color:var(--green);border:1px solid rgba(74,222,128,.3);}
+.zone-kokkai{background:rgba(167,139,250,.1);color:var(--purple);border:1px solid rgba(167,139,250,.3);}
+.mission-prog{font-size:.65rem;color:var(--ink3);margin-left:auto;}
+.mission-card{
+  width:100%;max-width:640px;
+  background:var(--panel);border:1px solid var(--border);border-radius:16px;
+  padding:18px;box-shadow:0 8px 32px rgba(0,0,0,.5);
+}
+.mission-q-num{font-size:.62rem;font-weight:800;color:var(--blue);margin-bottom:6px;}
+.mission-q-text{font-size:.88rem;font-weight:700;color:var(--ink);line-height:2;margin-bottom:14px;}
+.mission-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.m-opt{
+  background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:10px;
+  padding:11px 10px;font-family:'M PLUS Rounded 1c',sans-serif;font-size:.8rem;
+  font-weight:700;color:var(--ink2);cursor:pointer;text-align:center;line-height:1.5;
+  transition:all .2s;
+}
+.m-opt:hover:not(.off){background:rgba(255,255,255,.09);border-color:var(--border2);}
+.m-opt.ok{border-color:var(--green);background:var(--green-bg);color:var(--green);box-shadow:0 0 12px rgba(74,222,128,.3);}
+.m-opt.ng{border-color:var(--red);background:var(--red-bg);color:var(--red);}
+.m-opt.off{pointer-events:none;}
+.mission-fb{
+  margin-top:10px;padding:10px 12px;border-radius:10px;font-size:.78rem;line-height:1.9;
+  display:none;
+}
+.mission-fb.show{display:block;}
+.mission-fb.ok{background:var(--green-bg);color:var(--green);border:1px solid rgba(74,222,128,.2);}
+.mission-fb.ng{background:var(--red-bg);color:var(--red);border:1px solid rgba(255,77,109,.2);}
+.mission-next-btn{
+  width:100%;max-width:640px;padding:12px;border-radius:20px;border:none;cursor:pointer;
+  background:linear-gradient(135deg,rgba(59,130,246,.7),rgba(37,99,235,.9));
+  color:white;font-family:'M PLUS Rounded 1c',sans-serif;font-size:.88rem;font-weight:800;
+  box-shadow:0 0 16px rgba(59,130,246,.3);transition:all .2s;display:none;
+}
+.mission-next-btn:hover{box-shadow:0 0 26px rgba(59,130,246,.5);transform:translateY(-1px);}
+
+/* ========== ENDING ========== */
+#s-ending{
+  flex-direction:column;align-items:center;justify-content:center;
+  background:var(--bg);overflow:hidden;
+}
+.ending-stars{position:absolute;inset:0;pointer-events:none;}
+.ending-scroll{
+  position:relative;z-index:2;max-width:540px;width:100%;
+  padding:40px 24px;text-align:center;
+  animation:endScroll 40s linear forwards;
+}
+@keyframes endScroll{0%{transform:translateY(100vh)}100%{transform:translateY(-200vh)}}
+.ending-logo{font-family:'Cinzel',serif;font-size:2.4rem;color:var(--gold2);text-shadow:0 0 40px var(--gold-glow);margin-bottom:8px;}
+.ending-sec{font-family:'Cinzel',serif;font-size:.95rem;color:var(--gold);margin:24px 0 10px;border-bottom:1px solid rgba(196,147,58,.3);padding-bottom:6px;letter-spacing:.15em;}
+.ending-item{font-size:1rem;color:white;margin:5px 0;}
+.ending-desc{font-size:.75rem;color:var(--ink3);margin-bottom:4px;}
+.ending-fin{font-family:'Cinzel',serif;font-size:2.2rem;color:var(--gold2);margin-top:40px;text-shadow:0 0 40px var(--gold-glow);letter-spacing:.4em;}
+.skip-btn{
+  position:fixed;bottom:20px;right:20px;z-index:10;
+  background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);
+  color:rgba(255,255,255,.6);border-radius:20px;padding:7px 16px;
+  font-family:'M PLUS Rounded 1c',sans-serif;font-size:.75rem;cursor:pointer;
+}
+
+/* scrollbar */
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:99px;}
+ruby{ruby-align:center;}rt{font-size:.5em;color:var(--ink3);}
+</style>
+</head>
+<body>
+
+<!-- ===== TITLE ===== -->
+<div class="screen active" id="s-title">
+  <div class="title-stars" id="titleStars"></div>
+  <div class="title-emblem"><svg width="100" height="120" viewBox="0 0 40 70" xmlns="http://www.w3.org/2000/svg"><use href="#char-hero"/></svg></div>
+  <div>
+    <div class="title-logo">⚔ 憲法クエスト ⚔</div>
+    <div class="title-sub">～ LEGEND OF THE FREE KINGDOM ～</div>
+  </div>
+  <div class="story-scroll">
+    かつて<b style="color:var(--gold2)">「自由の王国」</b>は平和に満ちていた。<br>
+    しかし突如、暗黒の魔王<b style="color:var(--red)">ドクサイ</b>が四つの封印を破り、<br>
+    王国に混乱と独裁の影をもたらした。<br><br>
+    伝説に語られし<b style="color:var(--purple)">「憲法の書」</b>を持つ者こそ<br>
+    この王国を救う唯一の希望―<br><br>
+    <span style="color:var(--gold)">勇者よ、四つの聖地を巡り、<br>知恵の宝を集め、魔王を封印せよ！</span>
+  </div>
+  <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;">
+    <button class="btn-newgame" id="btnNewGame">⚔ 新たな冒険へ</button>
+    <button class="btn-continue" id="btnContinue">📖 冒険を続ける</button>
+  </div>
+  <div style="font-size:.65rem;color:var(--ink3);opacity:.5">小学校高学年向け 日本国憲法学習RPG ― WASD / 矢印キーで移動</div>
+</div>
+
+<!-- ===== GAME ===== -->
+<div class="screen" id="s-game">
+  <div class="hud-top">
+    <div class="hud-left">
+      <div class="hud-portrait"><svg width="36" height="36" viewBox="4 4 32 32" xmlns="http://www.w3.org/2000/svg"><use href="#char-hero"/></svg></div>
+      <div class="hud-stats">
+        <div class="stat-row">
+          <span class="stat-lbl">HP</span>
+          <div class="stat-bar"><div class="stat-fill hp-bar" id="hpBar"></div></div>
+          <span class="stat-val" id="hpVal">100/100</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-lbl">EXP</span>
+          <div class="stat-bar"><div class="stat-fill xp-bar" id="xpBar"></div></div>
+          <span class="stat-val" id="xpVal">0/100</span>
+        </div>
+      </div>
+    </div>
+    <div class="hud-center">
+      <div class="area-name" id="areaName">自由の王国</div>
+    </div>
+    <div class="hud-right">
+      <div class="lv-badge" id="lvBadge">Lv. 1</div>
+      <div class="gold-display" id="goldDisplay">💰 0G</div>
+    </div>
+  </div>
+
+  <div class="game-main">
+    <canvas id="map-canvas"></canvas>
+    <div class="side-panel">
+      <div class="side-section">
+        <div class="side-title">◈ MINIMAP</div>
+        <div class="mini-map-wrap"><canvas id="mini-canvas" width="196" height="120"></canvas></div>
+      </div>
+      <div class="side-section">
+        <div class="side-title">◈ CONTROLS</div>
+        <div class="key-guide">
+          <div class="key-item"><span class="key-badge">W/↑</span> 上</div>
+          <div class="key-item"><span class="key-badge">S/↓</span> 下</div>
+          <div class="key-item"><span class="key-badge">A/←</span> 左</div>
+          <div class="key-item"><span class="key-badge">D/→</span> 右</div>
+          <div class="key-item"><span class="key-badge">Space</span> 調べる</div>
+          <div class="key-item"><span class="key-badge">F5</span> セーブ</div>
+        </div>
+      </div>
+      <div class="side-section" style="flex:1;overflow-y:auto;">
+        <div class="side-title">◈ QUEST LOG</div>
+        <div class="quest-list" id="questList"></div>
+      </div>
+      <div class="side-section">
+        <div class="side-title">◈ BADGES</div>
+        <div class="badge-area" id="badgeArea"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="narration-box">
+    <div class="narr-face" id="narrFace">📜</div>
+    <div>
+      <div class="narr-name" id="narrName">ナレーター</div>
+      <div class="narr-text" id="narrText">WASD または 矢印キーで移動。宝箱に近づいて <b>Space</b> で調べよう。<span id="narr-cursor">█</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== BATTLE ===== -->
+<div class="screen" id="s-battle">
+  <div class="battle-stage" id="battleStage">
+    <div class="battle-bg-stars"></div>
+    <div class="b-hp-bar-wrap">
+      <div class="b-hp-wrap">
+        <div class="b-hp-label">🧙 HERO</div>
+        <div class="b-hp-track"><div class="b-hp-fill" id="bHeroHp" style="width:100%"></div></div>
+        <div class="b-hp-text" id="bHeroHpText">100/100</div>
+      </div>
+      <div class="b-hp-wrap b-enemy-hp" style="align-items:flex-end">
+        <div class="b-hp-label" id="bEnemyLabel">ENEMY</div>
+        <div class="b-hp-track"><div class="b-hp-fill" id="bEnemyHp" style="width:100%"></div></div>
+        <div class="b-hp-text" id="bEnemyHpText">100/100</div>
+      </div>
+    </div>
+    <div class="battle-ground"></div>
+    <div class="b-fighter b-hero"><div class="b-sprite" id="bHeroSp"><svg width="64" height="72" viewBox="0 0 40 70" xmlns="http://www.w3.org/2000/svg"><use href="#char-hero"/></svg></div><div class="b-name">勇者</div></div>
+    <div class="b-fighter b-enemy"><div class="b-sprite" id="bEnemySp"><svg width="64" height="72" viewBox="0 0 40 70" xmlns="http://www.w3.org/2000/svg"><use href="#char-enemy1"/></svg></div><div class="b-name" id="bEnemyName">魔物</div></div>
+  </div>
+  <div class="battle-ui">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div class="battle-status">
+        <span id="bTurnLabel" style="font-family:'Cinzel',serif;font-size:.65rem;color:var(--purple);letter-spacing:.1em;">BATTLE</span>
+        <div class="b-prog-dots" id="bProgDots"></div>
+      </div>
+    </div>
+    <div class="battle-info" id="battleInfo">
+      <div class="battle-scene-text" id="bSceneText"></div>
+    </div>
+    <div class="battle-choices" id="battleChoices"></div>
+    <button class="battle-next-btn" id="bNextBtn">▶ つぎへ</button>
+  </div>
+</div>
+
+<!-- ===== BATTLE RESULT ===== -->
+<div class="screen" id="s-battle-result">
+  <div class="result-box" id="resultBox">
+    <div class="result-icon" id="resultIcon">🎊</div>
+    <div class="result-title" id="resultTitle">Victory!</div>
+    <div class="result-table" id="resultTable"></div>
+    <div class="result-btns" id="resultBtns"></div>
+  </div>
+</div>
+
+<!-- ===== MISSION ===== -->
+<div class="screen" id="s-mission">
+  <div class="mission-header">
+    <span class="mission-zone-tag" id="mZoneTag">ZONE</span>
+    <span class="mission-prog" id="mProg"></span>
+  </div>
+  <div class="mission-card" id="mCard">
+    <div class="mission-q-num" id="mQNum">Q1</div>
+    <div class="mission-q-text" id="mQText"></div>
+    <div class="mission-opts" id="mOpts"></div>
+    <div class="mission-fb" id="mFb"></div>
+  </div>
+  <button class="mission-next-btn" id="mNextBtn">▶ つぎへ</button>
+</div>
+
+<!-- ===== DIALOG ===== -->
+<div class="screen" id="s-dialog">
+  <div class="dialog-overlay" id="dialogOverlay"></div>
+  <div class="dialog-box">
+    <div class="dialog-speaker" id="dlgSpeaker"></div>
+    <div class="dialog-text" id="dlgText"></div>
+    <div class="dialog-choices" id="dlgChoices"></div>
+  </div>
+</div>
+
+<!-- ===== ENDING ===== -->
+<div class="screen" id="s-ending">
+  <div class="ending-stars" id="endingStars"></div>
+  <div class="ending-scroll" id="endingScroll"></div>
+  <button class="skip-btn" onclick="showScreen('s-title');initTitle()">スキップ ✕</button>
+</div>
+
+<!-- ===== LEVEL UP ===== -->
+<div id="lvup-overlay">
+  <div class="lvup-box">
+    <div style="font-size:3.5rem">⭐</div>
+    <div class="lvup-title">Level Up!</div>
+    <div class="lvup-table" id="lvupTable"></div>
+    <button class="lvup-btn" id="lvupClose">つぎへ ▶</button>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// DATA
+// ============================================================
+
+// タイル定数
+const T = {
+  GRASS:0, ROAD:1, TREE:2, WATER:3, MOUNTAIN:4,
+  CHEST:5, CHEST_OPEN:6, WALL:7, FLOOR:8,
+  BOSS_DOOR:9, BOSS_ROOM:10, NPC:11, SIGN:12,
+  BRIDGE:13, FLOWER:14, RUIN:15
+};
+
+// タイル描画設定
+const TILE_CONFIG = {
+  [T.GRASS]:  {bg:'#2d5a1b',emoji:'',passable:true},
+  [T.ROAD]:   {bg:'#b8a070',emoji:'',passable:true},
+  [T.TREE]:   {bg:'#1a4010',emoji:'🌲',passable:false},
+  [T.WATER]:  {bg:'#1a4a8a',emoji:'🌊',passable:false},
+  [T.MOUNTAIN]:{bg:'#6a5a4a',emoji:'⛰️',passable:false},
+  [T.CHEST]:  {bg:'#3a3000',emoji:'📦',passable:true},
+  [T.CHEST_OPEN]:{bg:'#2a2800',emoji:'📭',passable:true},
+  [T.WALL]:   {bg:'#2a1a4a',emoji:'',passable:false},
+  [T.FLOOR]:  {bg:'#3a2a5a',emoji:'',passable:true},
+  [T.BOSS_DOOR]:{bg:'#5a0a2a',emoji:'🚪',passable:true},
+  [T.BOSS_ROOM]:{bg:'#3a1050',emoji:'',passable:true},
+  [T.NPC]:    {bg:'#2d5a1b',emoji:'🧓',passable:false},
+  [T.SIGN]:   {bg:'#2d5a1b',emoji:'🪧',passable:false},
+  [T.BRIDGE]: {bg:'#8a7040',emoji:'',passable:true},
+  [T.FLOWER]: {bg:'#2d5a1b',emoji:'🌸',passable:true},
+  [T.RUIN]:   {bg:'#4a4020',emoji:'🏛️',passable:true},
+};
+
+// ゾーン定義
+const ZONES = [
+  {id:'shuken', name:'国民主権の聖地', tag:'zone-shuken', color:'#f5c842',
+   story:'国民こそが国の主人公。ここに民主主義の源泉が眠る。'},
+  {id:'jinken', name:'基本的人権の森', tag:'zone-jinken', color:'#5b9cf6',
+   story:'すべての人が生まれながらに持つ権利が守られる聖なる森。'},
+  {id:'heiwa', name:'平和主義の岬', tag:'zone-heiwa', color:'#4ade80',
+   story:'戦争を永久に放棄した平和の誓いが刻まれた岬。'},
+  {id:'kokkai', name:'国会の大城', tag:'zone-kokkai', color:'#a78bfa',
+   story:'国権の最高機関、民主主義の砦。ここで最終決戦が待つ。'},
+];
+
+// ============================================================
+// 問題データ (各ゾーン15問 = 計60問)
+// ============================================================
+const QUESTIONS = {
+  shuken: [
+    {q:'日本国憲法で「主権」はだれにある？',opts:['天皇','総理大臣','国民','最高裁判所'],ans:2,ok:'正解！「主権は国民にある」これが国民主権！（憲法前文・第1条）',ng:'ちがう！「主権は国民にある」これが国民主権だよ。',law:'前文・第1条'},
+    {q:'国民が政治に参加するための大切な手段は？',opts:['くじ引き','選挙','テスト','申込み'],ans:1,ok:'正解！選挙が民主主義の基本！（第15条）',ng:'ちがう！選挙で代表者を選ぶことが民主主義の基本だよ。',law:'第15条'},
+    {q:'憲法第99条で憲法を守る義務が特に定められているのは？',opts:['小学生','外国人','天皇・大臣・国会議員など','会社の社長'],ans:2,ok:'正解！天皇や大臣・国会議員・裁判官などが憲法を守る義務を持つ（第99条）。',ng:'ちがう！天皇・大臣・国会議員・裁判官などに特に義務が定められているよ。',law:'第99条'},
+    {q:'「国民主権」が大切にしていることは何？',opts:['国を豊かにすること','国民全員が主権を持ち政治に参加できること','一番賢い人が決めること','外国に負けないこと'],ans:1,ok:'正解！国民全員が主権を持ち、選挙などを通じて政治に参加できることが大切！',ng:'ちがう！国民全員が主権を持ち選挙などを通じて政治に参加できることが大切だよ。',law:'前文'},
+    {q:'選挙で負けた政治家が「結果を無効にしろ」と言った。これは？',opts:['正しい','おかしい（民主主義に反する）','どちらでもよい','総理が決める'],ans:1,ok:'正解！選挙の結果は国民の意思。尊重されなければならない！',ng:'ちがう！選挙の結果は国民の意思であり尊重されるべきだよ。',law:'第15条'},
+    {q:'国会議員はどうやって選ばれる？',opts:['くじ引き','試験合格','国民が選挙で選ぶ','総理大臣が決める'],ans:2,ok:'正解！国民が選挙で選ぶ（第43条）！',ng:'ちがう！国民が選挙で選ぶよ（第43条）。',law:'第43条'},
+    {q:'民主主義で最も大切にされていることはどれ？',opts:['すばやく決めること','国民みんなの意見が政治に反映されること','一番強い人が決めること','お金持ちが決めること'],ans:1,ok:'正解！民主主義は国民みんなの意見を政治に反映させることを大切にするしくみだよ！',ng:'ちがう！民主主義は国民みんなの意見を政治に反映させることを大切にするしくみだよ。',law:'前文'},
+    {q:'天皇の地位は何条で定められている？',opts:['第1条','第9条','第25条','第41条'],ans:0,ok:'正解！第1条で天皇は「日本国の象徴」と定められているよ。',ng:'ちがう！第1条で天皇は「日本国の象徴」と定められているよ。',law:'第1条'},
+    {q:'憲法改正を国民が直接決める方法は？',opts:['選挙','国民投票（憲法第96条）','国会の多数決だけ','総理大臣が決める'],ans:1,ok:'正解！憲法改正は国民投票で過半数の賛成が必要（第96条）！',ng:'ちがう！国民投票（第96条）で国民が直接決めるよ。',law:'第96条'},
+    {q:'日本国憲法が定める三大原則に含まれないのは？',opts:['国民主権','基本的人権の尊重','平和主義','資本主義'],ans:3,ok:'正解！三大原則は「国民主権・基本的人権の尊重・平和主義」だよ！',ng:'ちがう！三大原則は「国民主権・基本的人権の尊重・平和主義」だよ。',law:'前文'},
+    {q:'国民主権とはどういう意味？',opts:['国民が自由に何でもできること','国民が国の政治の在り方を最終的に決める権力を持つこと','国民が法律を直接作ること','国民が税金を決めること'],ans:1,ok:'正解！国民主権とは国民が政治の最終的な決定権を持つことだよ。',ng:'ちがう！国民主権とは国民が政治の最終的な決定権を持つことだよ。',law:'前文'},
+    {q:'選挙権は何歳から？',opts:['18歳以上','20歳以上','25歳以上','15歳以上'],ans:0,ok:'正解！2016年から選挙権は18歳以上になったよ（第15条）！',ng:'ちがう！2016年から選挙権は18歳以上だよ（第15条）。',law:'第15条'},
+    {q:'憲法前文で日本国民が誓っていることは？',opts:['戦争で平和を守る','政府の行為によって戦争が起きないよう努力する','国民が直接外交をする','天皇に従う'],ans:1,ok:'正解！前文には「政府の行為によって再び戦争の惨禍が起きないよう」という誓いがあるよ。',ng:'ちがう！前文には「政府の行為によって戦争が起きないよう」という誓いがあるよ。',law:'前文'},
+    {q:'日本国憲法はいつ施行された？',opts:['1945年8月15日','1946年11月3日','1947年5月3日','1950年6月25日'],ans:2,ok:'正解！1947年5月3日に施行されたよ。11月3日は公布日！',ng:'ちがう！施行は1947年5月3日だよ（公布は1946年11月3日）。',law:'制定史'},
+    {q:'「主権が国民に存することを宣言」しているのはどこ？',opts:['第1条','第9条','前文','第99条'],ans:2,ok:'正解！憲法前文に「主権が国民に存することを宣言する」とあるよ。',ng:'ちがう！憲法前文に「主権が国民に存することを宣言する」とあるよ。',law:'前文'},
+  ],
+  jinken: [
+    {q:'基本的人権は何条で保障されている（主な条文）？',opts:['第1条','第9条','第11条','第41条'],ans:2,ok:'正解！第11条が基本的人権の保障を定めているよ！',ng:'ちがう！基本的人権の保障は第11条だよ。',law:'第11条'},
+    {q:'自分の意見を自由に言える権利を何という？',opts:['生存権','表現の自由','教育の権利','選挙権'],ans:1,ok:'正解！第21条の「表現の自由」！',ng:'ちがう！意見を自由に言える権利は「表現の自由」（第21条）だよ。',law:'第21条'},
+    {q:'「健康で文化的な最低限の生活を送る権利」を何という？',opts:['教育権','選挙権','生存権','表現の自由'],ans:2,ok:'正解！第25条の「生存権」！',ng:'ちがう！第25条の「生存権」だよ。',law:'第25条'},
+    {q:'教育を受ける権利は何条？',opts:['第21条','第25条','第26条','第31条'],ans:2,ok:'正解！第26条！義務教育は無償だよ！',ng:'ちがう！教育を受ける権利は第26条だよ。',law:'第26条'},
+    {q:'性別・人種などによる差別を禁じている条文は？',opts:['第9条','第14条','第21条','第41条'],ans:1,ok:'正解！第14条「法の下の平等」！',ng:'ちがう！差別を禁じているのは第14条「法の下の平等」だよ。',law:'第14条'},
+    {q:'「政府に都合の悪い新聞を廃刊にする」これは憲法に違反する？',opts:['違反しない','違反する（第21条）','場合による','条例で決める'],ans:1,ok:'正解！報道の自由（第21条）に違反する！',ng:'ちがう！報道の自由は第21条で守られているので違反するよ。',law:'第21条'},
+    {q:'裁判なしに刑務所に入れることは憲法で認められる？',opts:['認められる','認められない（第31条・第37条）','軽い罪ならOK','緊急時はOK'],ans:1,ok:'正解！第31条・第37条で適正な手続きと公正な裁判を受ける権利が守られている！',ng:'ちがう！第31条・37条で適正な手続きと裁判を受ける権利が守られているよ。',law:'第31条・37条'},
+    {q:'職業を自由に選ぶ権利は何条？',opts:['第14条','第21条','第22条','第25条'],ans:2,ok:'正解！職業選択の自由は第22条！',ng:'ちがう！職業選択の自由は第22条だよ。',law:'第22条'},
+    {q:'信仰の自由（宗教の自由）は何条？',opts:['第19条','第20条','第21条','第23条'],ans:1,ok:'正解！信教の自由は第20条！国は宗教活動をしてはいけないよ。',ng:'ちがう！信教の自由は第20条だよ。',law:'第20条'},
+    {q:'「人権は侵すことのできない永久の権利」と定めているのは？',opts:['第9条','第11条','第25条','第99条'],ans:1,ok:'正解！第11条で人権は「侵すことのできない永久の権利」と定められているよ。',ng:'ちがう！第11条で「侵すことのできない永久の権利」と定められているよ。',law:'第11条'},
+    {q:'思想・良心の自由は何条？',opts:['第18条','第19条','第20条','第21条'],ans:1,ok:'正解！思想・良心の自由は第19条。心の中を国に強制されないよ！',ng:'ちがう！思想・良心の自由は第19条だよ。',law:'第19条'},
+    {q:'勤労（働く）権利と義務は何条？',opts:['第25条','第26条','第27条','第28条'],ans:2,ok:'正解！勤労の権利と義務は第27条！',ng:'ちがう！勤労の権利と義務は第27条だよ。',law:'第27条'},
+    {q:'労働組合を作る権利（団結権）などは何条？',opts:['第27条','第28条','第29条','第30条'],ans:1,ok:'正解！労働基本権（団結権・団体交渉権・団体行動権）は第28条！',ng:'ちがう！労働基本権は第28条だよ。',law:'第28条'},
+    {q:'財産権（財産を持つ権利）は何条？',opts:['第28条','第29条','第30条','第31条'],ans:1,ok:'正解！財産権は第29条！正当な補償なく財産を奪われないよ。',ng:'ちがう！財産権は第29条だよ。',law:'第29条'},
+    {q:'人権はどこまで保障される？',opts:['日本人だけ','お金を払った人だけ','すべての人（普遍的な権利）','成人のみ'],ans:2,ok:'正解！人権はすべての人に普遍的に認められる権利だよ（第11条）！',ng:'ちがう！人権はすべての人に普遍的に認められる権利だよ（第11条）。',law:'第11条'},
+  ],
+  heiwa: [
+    {q:'日本国憲法第9条は何を定めている？',opts:['選挙のルール','戦争の放棄・軍備の不保持','国会のしくみ','人権の保障'],ans:1,ok:'正解！第9条は「戦争の放棄・戦力の不保持・交戦権の否認」！',ng:'ちがう！第9条は「戦争の放棄」などを定めているよ。',law:'第9条'},
+    {q:'外国と問題が起きたとき平和主義の解決方法は？',opts:['すぐ軍隊を送る','話し合い・外交で解決','無視する','核兵器で脅す'],ans:1,ok:'正解！話し合い・外交で平和的に解決するのが平和主義！',ng:'ちがう！話し合いや外交で平和的に解決することが平和主義だよ。',law:'第9条・前文'},
+    {q:'日本が外国の困っている人を助ける方法で第9条の精神に合うのは？',opts:['一緒に戦闘参加','核兵器を提供','医療・食料・復興支援','軍艦を派遣'],ans:2,ok:'正解！武力を使わない人道支援が平和主義の実践！',ng:'ちがう！武力を使わない医療・食料支援などが憲法の精神に合うよ。',law:'第9条'},
+    {q:'憲法前文で「恒久の平和を念願」しているのはだれ？',opts:['国会議員','天皇','日本国民','政府'],ans:2,ok:'正解！「日本国民は、恒久の平和を念願し…」と前文にあるよ！',ng:'ちがう！「日本国民は、恒久の平和を念願し…」と前文にあるよ。',law:'前文'},
+    {q:'「平和を愛する諸国民の公正と信義に信頼して安全と生存を保持」とあるのは？',opts:['第1条','第9条','前文','第99条'],ans:2,ok:'正解！憲法前文の言葉だよ。国際社会の信義を大切にする姿勢を示しているよ！',ng:'ちがう！憲法前文の言葉だよ。',law:'前文'},
+    {q:'第9条第1項が放棄するものは？',opts:['税金','選挙権','国際紛争を解決する手段としての戦争','国民の権利'],ans:2,ok:'正解！「国際紛争を解決する手段としての戦争」を放棄するよ（第9条1項）！',ng:'ちがう！「国際紛争を解決する手段としての戦争」を放棄するよ（第9条1項）。',law:'第9条第1項'},
+    {q:'「戦力は保持しない」と定めているのは？',opts:['第9条第1項','第9条第2項','第25条','前文'],ans:1,ok:'正解！第9条第2項で「陸海空軍その他の戦力は保持しない」と定めているよ！',ng:'ちがう！第9条第2項で「戦力は保持しない」と定めているよ。',law:'第9条第2項'},
+    {q:'平和主義と基本的人権の関係は？',opts:['関係ない','平和のためなら人権を制限してもよい','平和と人権は両方大切','人権より平和が優先'],ans:2,ok:'正解！平和と人権は切り離せない。両方大切！',ng:'ちがう！平和と人権は両方大切で、どちらかのために他方を犠牲にしてはいけないよ。',law:'前文・第9条'},
+    {q:'憲法前文が「全世界の国民が…恐怖と欠乏から免れ」と述べているのはなぜ？',opts:['外国に命令するため','平和な国際社会を目指すため','軍事力を正当化するため','経済成長のため'],ans:1,ok:'正解！日本だけでなく世界の平和を目指すという崇高な理念だよ！',ng:'ちがう！世界の平和を目指すという崇高な理念が込められているよ。',law:'前文'},
+    {q:'日本が核兵器を「持たず・作らず・持ち込ませず」とする方針を何という？',opts:['三大原則','非核三原則','平和三原則','安保原則'],ans:1,ok:'正解！非核三原則！（憲法の平和主義の精神に基づく政府方針）',ng:'ちがう！非核三原則という政府方針だよ（憲法の平和主義の精神に基づく）。',law:'第9条（精神）'},
+    {q:'日本国憲法が平和主義を定めた歴史的背景は？',opts:['経済発展のため','第二次世界大戦の深刻な反省から','外国に命令されたから','軍隊が弱かったから'],ans:1,ok:'正解！第二次世界大戦での戦争の惨禍への深刻な反省から平和主義が定められたよ！',ng:'ちがう！第二次世界大戦での深刻な反省から平和主義が定められたよ。',law:'前文・第9条'},
+    {q:'日本が国際連合（国連）に加盟しているのは第9条と矛盾するか？',opts:['矛盾する','矛盾しない（外交・協力で貢献）','わからない','条件による'],ans:1,ok:'正解！外交・国際協力・人道支援などで貢献するのは第9条の精神に合うよ！',ng:'ちがう！外交・国際協力で貢献するのは第9条の精神に合うよ。',law:'第9条・前文'},
+    {q:'「交戦権はこれを認めない」は第9条の何項？',opts:['第1項','第2項','第3項','前文'],ans:1,ok:'正解！第9条第2項に「交戦権はこれを認めない」とあるよ！',ng:'ちがう！第9条第2項に「交戦権はこれを認めない」とあるよ。',law:'第9条第2項'},
+    {q:'平和主義の実現のために日本が大切にすることは？',opts:['軍事力の増強','対話・外交・国際協力','鎖国政策','同盟国への依存のみ'],ans:1,ok:'正解！対話・外交・国際協力が平和主義の実現の道だよ！',ng:'ちがう！対話・外交・国際協力が大切だよ。',law:'前文・第9条'},
+    {q:'第9条を「世界の宝」と呼ぶのはなぜ？',opts:['珍しい制度だから','武力を使わない平和解決を誓った世界でも類を見ない条文だから','日本だけが持つ特権だから','外国が羨ましがるから'],ans:1,ok:'正解！武力を放棄し平和解決を誓った条文は世界的にも非常に珍しいよ！',ng:'ちがう！武力を放棄し平和解決を誓った条文は世界的にも非常に珍しいよ。',law:'第9条'},
+  ],
+  kokkai: [
+    {q:'国会は何条で「国権の最高機関」と定められている？',opts:['第9条','第15条','第41条','第86条'],ans:2,ok:'正解！第41条「国会は国権の最高機関」！',ng:'ちがう！第41条で「国会は国権の最高機関」と定められているよ。',law:'第41条'},
+    {q:'国会はどんな二つの院に分かれている？',opts:['上院と下院','衆議院と参議院','元老院と市民院','立法院と行政院'],ans:1,ok:'正解！衆議院と参議院の二院制！',ng:'ちがう！衆議院と参議院の二院制だよ。',law:'第41条・第42条'},
+    {q:'内閣総理大臣を指名するのはだれ？',opts:['天皇','国会（第67条）','最高裁判所','国民投票'],ans:1,ok:'正解！国会が総理大臣を指名する（第67条）！',ng:'ちがう！総理大臣を指名するのは国会だよ（第67条）。',law:'第67条'},
+    {q:'衆議院と参議院で意見が分かれたとき優先されることが多いのは？',opts:['参議院の決定','衆議院の決定（衆議院の優越・第59条）','どちらも同じ','総理大臣が決める'],ans:1,ok:'正解！「衆議院の優越」（第59条）！',ng:'ちがう！「衆議院の優越」があり衆議院の決定が優先されることが多いよ（第59条）。',law:'第59条'},
+    {q:'国の予算を審議して決めるのはどこ？',opts:['内閣','国会（第86条）','裁判所','天皇'],ans:1,ok:'正解！予算は国会が審議して決める（第86条）！',ng:'ちがう！予算は国会が審議して決めるよ（第86条）。',law:'第86条'},
+    {q:'法律が憲法に違反していないか調べる（違憲審査）のはどこ？',opts:['国会','内閣','裁判所（第81条）','天皇'],ans:2,ok:'正解！裁判所が違憲審査を行う（第81条）。三権分立のしくみだ！',ng:'ちがう！裁判所が違憲審査を行うよ（第81条）。',law:'第81条'},
+    {q:'三権分立とはどんなしくみ？',opts:['三つの政党が政治を担うしくみ','立法・行政・司法が互いに監視し権力を分散するしくみ','三人の大臣が国を治めるしくみ','三段階で法律を作るしくみ'],ans:1,ok:'正解！立法（国会）・行政（内閣）・司法（裁判所）が権力を分散し互いに監視するしくみだよ！',ng:'ちがう！立法・行政・司法が権力を分散し互いに監視するしくみだよ。',law:'第41条・65条・76条'},
+    {q:'衆議院議員の任期は？',opts:['3年','4年','5年','6年'],ans:1,ok:'正解！衆議院議員の任期は4年（解散がある）！',ng:'ちがう！衆議院議員の任期は4年だよ（解散がある）。',law:'第45条'},
+    {q:'参議院議員の任期は？',opts:['4年','5年','6年','8年'],ans:2,ok:'正解！参議院議員の任期は6年（解散なし）！3年ごとに半数改選。',ng:'ちがう！参議院議員の任期は6年だよ（解散なし）。',law:'第46条'},
+    {q:'内閣の最高責任者は？',opts:['天皇','内閣総理大臣（第66条）','最高裁判所長官','衆議院議長'],ans:1,ok:'正解！内閣総理大臣が内閣の首長（第66条）！',ng:'ちがう！内閣の最高責任者は内閣総理大臣（第66条）だよ。',law:'第66条'},
+    {q:'内閣不信任決議ができるのはどちらの院？',opts:['参議院','衆議院（第69条）','両院同時','最高裁判所'],ans:1,ok:'正解！内閣不信任決議は衆議院だけの権限（第69条）！',ng:'ちがう！内閣不信任決議は衆議院だけの権限（第69条）だよ。',law:'第69条'},
+    {q:'裁判官をやめさせる「弾劾裁判」ができるのは？',opts:['内閣','国会（第64条）','天皇','最高裁判所'],ans:1,ok:'正解！裁判官の弾劾裁判は国会が行う（第64条）！三権分立の一部だよ。',ng:'ちがう！裁判官の弾劾裁判は国会が行うよ（第64条）。',law:'第64条'},
+    {q:'国会の主な仕事でないのはどれ？',opts:['法律を作る','予算を決める','違憲審査をする','総理大臣を指名する'],ans:2,ok:'正解！違憲審査は裁判所の仕事！国会の仕事は立法・予算・総理指名など。',ng:'ちがう！違憲審査は裁判所（司法）の仕事だよ。国会の仕事ではないよ。',law:'第41条・第81条'},
+    {q:'国会が法律を作る手続きの名称は？',opts:['立法手続き','議会手続き','憲法手続き','行政手続き'],ans:0,ok:'正解！国会が法律を作る手続きを「立法手続き」というよ（第41条・唯一の立法機関）。',ng:'ちがう！国会が法律を作る手続きを「立法手続き」というよ。',law:'第41条'},
+    {q:'国会議員には「不逮捕特権」があるが、これはなぜ？',opts:['偉い人には法律が適用されないから','議員が自由に活動し立法できるよう守るため','外国人に対抗するため','税金で守られているから'],ans:1,ok:'正解！議員が行政権（内閣・警察）によって不当に逮捕されず、自由に立法活動できるよう守るためだよ（第50条）！',ng:'ちがう！議員が不当に逮捕されず自由に立法活動できるよう守るためだよ（第50条）。',law:'第50条'},
+  ],
+};
+
+// 敵データ
+const ENEMIES = [
+  {name:'ドクサイの先兵', sprite:'👺', svgId:'char-enemy1', maxHp:60, atk:12, zone:'shuken',
+   story:'「選挙など無意味だ！強者が支配すればよい！」',
+   battles:[
+     {q:'一人の独裁者が全てを決めることは憲法に合う？',opts:['合う','合わない（国民主権に反する）'],ans:1,ok:'正解！国民主権（第1条）に反する独裁は許されない！',ng:'ちがう！国民主権に反する独裁は許されないよ。',law:'前文・第1条',dmg:20},
+     {q:'天皇が政治の決定をすべて行ってよい？',opts:['よい','よくない（天皇は象徴・第1条）'],ans:1,ok:'正解！天皇は「日本国の象徴」であり、政治の実権は国民にある（第1条）！',ng:'ちがう！天皇は象徴であり政治の実権は国民にあるよ（第1条）。',law:'第1条',dmg:20},
+     {q:'国民に選ばれていない人が法律を作ってよい？',opts:['よい','よくない（民主主義の原則に反する）'],ans:1,ok:'正解！民主主義では国民の代表が法律を作るよ！',ng:'ちがう！民主主義では国民の代表が法律を作るよ。',law:'第41条・第43条',dmg:20},
+   ]},
+  {name:'言論弾圧の魔神クロゼル', sprite:'🧟', svgId:'char-enemy2', maxHp:70, atk:14, zone:'jinken',
+   story:'「都合の悪い意見は全て封じてやる！」',
+   battles:[
+     {q:'政府が気に入らない意見の本を発禁にすることは？',opts:['許される','許されない（表現の自由・第21条）'],ans:1,ok:'正解！表現の自由（第21条）の侵害は許されない！',ng:'ちがう！表現の自由（第21条）の侵害は許されないよ。',law:'第21条',dmg:22},
+     {q:'人を裁判なしに捕まえ続けることは？',opts:['できる','できない（第31条・第37条）'],ans:1,ok:'正解！適正な手続きと裁判を受ける権利が保障されているよ（第31条・第37条）！',ng:'ちがう！適正な手続きと裁判を受ける権利が保障されているよ。',law:'第31条・37条',dmg:22},
+     {q:'「国籍が違うから基本的人権を認めない」は正しい？',opts:['正しい','正しくない（人権は普遍的）'],ans:1,ok:'正解！基本的人権は国籍に関係なくすべての人に認められる普遍的な権利だよ！',ng:'ちがう！人権はすべての人に認められる普遍的な権利だよ。',law:'第11条',dmg:22},
+   ]},
+  {name:'武力神ガルダ', sprite:'🐉', svgId:'char-enemy3', maxHp:80, atk:15, zone:'heiwa',
+   story:'「武力こそ正義！戦うことで平和を勝ち取れ！」',
+   battles:[
+     {q:'第9条は国際紛争を武力で解決することを認めている？',opts:['認めている','認めていない（第9条1項）'],ans:1,ok:'正解！第9条1項は「国際紛争を解決する手段としての戦争」を放棄しているよ！',ng:'ちがう！第9条1項は武力による紛争解決を放棄しているよ。',law:'第9条第1項',dmg:25},
+     {q:'憲法前文は「平和を愛する諸国民の公正と信義に信頼」している。この姿勢は？',opts:['甘い・危険','平和主義の基本姿勢として正しい'],ans:1,ok:'正解！国際社会の信義を信頼し平和を追求することが前文の精神だよ！',ng:'ちがう！国際社会の信義を信頼し平和を追求することが前文の精神だよ。',law:'前文',dmg:25},
+     {q:'「武力を持たないと国が守れない」という主張は第9条の精神と一致する？',opts:['一致する','一致しない（第9条は外交・対話を重視）'],ans:1,ok:'正解！第9条は武力でなく外交・対話・国際協力で平和を守ることを求めているよ！',ng:'ちがう！第9条は外交・対話・国際協力で平和を守ることを求めているよ。',law:'第9条・前文',dmg:25},
+   ]},
+  {name:'混乱の魔将軍カオシア【BOSS】', sprite:'👾', svgId:'char-boss', maxHp:120, atk:18, zone:'kokkai', isBoss:true,
+   story:'「国会など廃止してしまえ！法律もいらない！民主主義など幻想だ！」',
+   battles:[
+     {q:'「国会など不要、総理大臣一人で法律を決めればよい」―正しい？',opts:['正しい','正しくない（第41条・唯一の立法機関）'],ans:1,ok:'正解！第41条で国会が「唯一の立法機関」と定められているよ！',ng:'ちがう！国会が「唯一の立法機関」（第41条）だよ。',law:'第41条',dmg:30},
+     {q:'衆議院が賛成しても参議院が反対したら必ず法律を作れない？',opts:['そうだ（絶対に作れない）','衆議院の優越で条件次第では作れる（第59条）'],ans:1,ok:'正解！衆議院の優越（第59条）で条件次第では衆議院だけで決められるよ！',ng:'ちがう！衆議院の優越（第59条）があるよ。',law:'第59条',dmg:30},
+     {q:'内閣が予算を勝手に決めて使ってよい？',opts:['よい','よくない（国会が審議・第86条）'],ans:1,ok:'正解！予算は国会が審議して決める（第86条）！行政のチェックが大切だよ！',ng:'ちがう！予算は国会が審議して決めるよ（第86条）。',law:'第86条',dmg:30},
+     {q:'最終決戦！「民主主義は終わりだ。私が独裁者として支配する！」どう答える？',opts:['従う','第41条！国会は国権の最高機関！民主主義を守る！'],ans:1,ok:'✨「議会の光」発動！カオシア撃破！民主主義は永遠に！',ng:'諦めるな！国会は国民主権を実現するための大切な機関だ！',law:'第41条',dmg:50},
+   ]},
+];
+
+// NPCセリフ
+const NPC_DIALOGS = {
+  npc_start: {name:'長老ジンケン', lines:['よく来た勇者よ。この王国は四つの封印で守られていた。', 'しかし魔王ドクサイが封印を破り、混乱が生まれている。', '四つの聖地を巡り、宝箱の知恵を集め、魔王を倒せ！', 'WASDキーで移動し、宝箱に近づいてSpaceキーで調べるのだ。']},
+  npc_shuken: {name:'主権の賢者', lines:['国民主権の聖地へようこそ。', '「主権は国民にある」―これが憲法の根本だ。', '宝箱を全て集めて智慧を得よ！']},
+  npc_jinken: {name:'人権の守護者', lines:['基本的人権の森へ来たか。', 'すべての人が生まれながらに持つ権利を守ることが大切だ。', '11条から31条まで、さまざまな権利が定められている。']},
+  npc_heiwa: {name:'平和の使者', lines:['平和主義の岬へようこそ。', '第9条は世界に誇る平和の誓い。', '武力ではなく対話で平和を守ることを忘れるな。']},
+  npc_kokkai: {name:'議会の長', lines:['国会の大城へ来たか。', '三権分立のしくみで、権力の集中を防ぐ。', '最奥に魔将軍カオシアが待っている。備えよ！']},
+};
+
+// サインテキスト
+const SIGN_TEXTS = {
+  sign_intro: '← 宝箱には知恵（問題）か敵が潜む！\n近づいてSpaceで調べよ！',
+  sign_shuken: '◈ 国民主権の聖地 ◈\n民主主義の源泉がここに',
+  sign_jinken: '◈ 基本的人権の森 ◈\n第11条〜第31条の権利が守られる',
+  sign_heiwa: '◈ 平和主義の岬 ◈\n第9条の誓いが刻まれし地',
+  sign_kokkai: '◈ 国会の大城 ◈\n三権分立・民主主義の砦',
+  sign_boss: '⚠ これより先は魔将軍の領域\n全ての封印を集めし者のみ進め',
+};
+
+// ============================================================
+// WORLD MAP (40列×28行)
+// ============================================================
+const MAP_W = 40, MAP_H = 28, TILE_S = 28;
+const G=T.GRASS, R=T.ROAD, TR=T.TREE, W=T.WATER, M=T.MOUNTAIN;
+const C=T.CHEST, O=T.CHEST_OPEN, WL=T.WALL, FL=T.FLOOR;
+const BD=T.BOSS_DOOR, BR=T.BOSS_ROOM, N=T.NPC, S=T.SIGN;
+const BG=T.BRIDGE, FL2=T.FLOWER, RU=T.RUIN;
+
+const BASE_MAP = [
+// 全エリアが道でつながった新マップ (40列×28行)
+// G=草, R=道, TR=木, W=水, M=山, C=宝箱, O=開封済, WL=壁, FL=床
+// BD=ボス扉, BR=ボス室, N=NPC, S=看板, BG=橋, FL2=花, RU=遺跡
+// ゾーン分割: x0-9=国民主権, x10-19=基本的人権, x20-29=平和主義, x30-39=国会
+// 0  1  2  3  4  5  6  7  8  9  10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39
+  [TR,TR,TR,TR,TR,TR,TR,TR,TR,TR,TR,TR,TR,TR,TR,TR,TR,TR,TR,TR,TR,TR,TR,TR,TR,TR,TR,TR,TR,TR,TR,TR,TR,TR,TR,TR,TR,TR,TR,TR],// 0
+  [TR,G, G, G, G, G, G, G, R, G, G, G, G, G, G, G, G, R, G, G, G, G, G, G, G, G, G, R, G, G, G, G, G, G, G, G, G, G, G, TR],// 1
+  [TR,G, C, G, G, FL2,G,G, R, G, N, G, G, G, G, C, G, R, G, G, G, G, C, G, G, G, G, R, G, G, G, C, G, G, G, G, G, G, G, TR],// 2
+  [TR,G, G, G, G, G, G, G, R, G, G, G, C, G, G, G, G, R, G, C, G, G, G, G, G, G, G, R, G, G, G, G, G, G, N, G, G, C, G, TR],// 3
+  [TR,G, G, S, G, G, G, G, R, G, G, G, G, G, G, G, G, R, G, G, G, G, G, G, G, G, G, R, G, G, G, G, G, G, G, G, G, G, G, TR],// 4
+  [TR,G, G, G, G, G, C, G, R, G, G, C, G, G, G, G, G, R, G, G, G, G, G, C, G, G, G, R, G, G, G, G, G, G, G, G, C, G, G, TR],// 5
+  [TR,G, G, G, G, G, G, G, R, G, G, G, G, G, G, G, G, R, G, G, G, G, G, G, G, G, G, R, G, G, G, G, G, G, G, G, G, G, G, TR],// 6
+  [TR,G, G, G, G, G, G, G, R, G, G, G, G, G, G, G, G, R, G, G, G, G, G, G, G, G, G, R, G, G, G, G, G, G, G, G, G, G, G, TR],// 7
+  [TR,TR,TR,TR,TR,TR,TR,TR,R, TR,TR,TR,TR,TR,TR,TR,TR,R, TR,TR,TR,TR,TR,TR,TR,TR,TR,R, TR,TR,TR,TR,TR,TR,TR,TR,TR,TR,TR,TR],// 8
+  [G, G, G, G, G, G, G, G, R, G, G, G, G, G, G, G, G, R, G, G, G, G, G, G, G, G, G, R, G, G, G, G, G, G, G, G, G, G, G, G],// 9
+  [G, G, G, G, G, G, G, G, R, G, G, G, G, G, G, G, G, R, G, G, G, G, G, G, G, G, G, R, G, G, G, G, G, G, G, G, G, G, G, G],// 10
+  [TR,TR,TR,TR,TR,TR,TR,TR,R, TR,TR,TR,TR,TR,TR,TR,TR,R, TR,TR,TR,TR,TR,TR,TR,TR,TR,R, TR,TR,TR,TR,TR,TR,TR,TR,TR,TR,TR,TR],// 11
+  [TR,G, G, G, G, G, G, G, R, G, G, G, G, G, G, G, G, R, G, G, G, G, G, G, G, G, G, R, G, G, G, G, G, G, G, G, G, G, G, TR],// 12
+  [TR,G, C, G, G, G, G, G, R, G, G, G, G, G, G, G, G, R, G, G, G, C, G, G, G, G, G, R, G, G, G, G, G, G, G, G, G, G, G, TR],// 13
+  [TR,G, G, G, G, C, G, G, R, G, G, G, G, G, G, G, G, R, G, G, G, G, G, G, G, G, G, R, G, G, G, G, G, G, G, G, G, C, G, TR],// 14
+  [TR,G, G, G, G, G, G, G, R, G, G, G, G, G, G, G, C, R, G, G, G, G, G, G, G, G, G, R, G, G, G, G, G, G, G, G, G, G, G, TR],// 15
+  [TR,G, G, G, G, G, G, G, R, G, C, G, G, G, G, G, G, R, G, G, G, G, G, G, G, C, G, R, G, G, G, G, C, G, G, G, G, G, G, TR],// 16
+  [TR,G, N, G, G, G, G, G, R, G, G, G, G, G, G, G, G, R, G, G, G, G, G, G, G, G, G, R, G, G, G, G, G, G, N, G, G, G, G, TR],// 17
+  [TR,G, G, G, G, G, G, G, R, G, G, G, G, G, G, G, G, R, G, G, G, G, G, G, G, G, G, S, G, G, G, G, G, G, G, G, G, G, G, TR],// 18
+  [TR,G, G, S, G, G, G, G, R, G, G, G, G, G, G, S, G, R, G, G, G, G, G, S, G, G, G, R, G, G, G, G, G, G, G, G, G, G, G, TR],// 19
+  [TR,TR,TR,TR,TR,TR,TR,TR,R, TR,TR,TR,TR,TR,TR,TR,TR,R, G, G, G, G, G, G, G, G, G, R, TR,TR,TR,TR,TR,TR,TR,TR,TR,TR,TR,TR],// 20
+  [G, G, G, G, G, G, G, G, R, G, G, G, G, G, G, G, G, R, G, G, G, G, G, G, G, G, G, R, G, G, G, G, G, G, G, G, G, G, G, G],// 21
+  [G, G, G, G, G, G, G, G, R, G, G, G, G, G, G, G, G, R, G, G, G, G, G, G, G, G, G, R, G, G, G, G, G, G, G, G, G, G, G, G],// 22
+  [TR,TR,TR,TR,TR,TR,TR,TR,R, TR,TR,TR,TR,TR,TR,TR,TR,R, WL,WL,WL,WL,WL,WL,WL,WL,WL,R, TR,TR,TR,TR,TR,TR,TR,TR,TR,TR,TR,TR],// 23
+  [TR,G, G, G, G, G, G, G, R, G, G, G, G, G, G, G, G, R, WL,BR,BR,BR,BR,BR,BR,BR,WL,R, TR,G, G, G, G, G, G, G, G, G, G, TR],// 24
+  [TR,G, G, G, C, G, G, G, R, G, G, G, G, G, G, G, G, R, WL,BR,BR,BR,BD,BR,BR,BR,WL,R, TR,G, G, G, C, G, G, G, G, G, G, TR],// 25
+  [TR,G, G, G, G, G, C, G, R, G, G, G, G, G, G, G, G, R, WL,WL,WL,WL,WL,WL,WL,WL,WL,R, TR,G, G, G, G, G, G, G, G, G, G, TR],// 26
+  [TR,TR,TR,TR,TR,TR,TR,TR,TR,TR,TR,TR,TR,TR,TR,TR,TR,TR,TR,TR,TR,TR,TR,TR,TR,TR,TR,TR,TR,TR,TR,TR,TR,TR,TR,TR,TR,TR,TR,TR],// 27
+];
+
+// マップをコピーして可変にする
+let MAP = BASE_MAP.map(row => [...row]);
+
+// 宝箱の場所とゾーン割り当て
+const CHEST_POSITIONS = [
+  // shuken zone (x0-8)
+  {x:2,y:2,zone:'shuken'},{x:6,y:5,zone:'shuken'},{x:2,y:13,zone:'shuken'},
+  {x:5,y:14,zone:'shuken'},{x:4,y:25,zone:'shuken'},{x:6,y:26,zone:'shuken'},
+  // jinken zone (x9-17)
+  {x:11,y:5,zone:'jinken'},{x:15,y:2,zone:'jinken'},{x:16,y:15,zone:'jinken'},
+  {x:10,y:16,zone:'jinken'},{x:12,y:3,zone:'jinken'},
+  // heiwa zone (x18-26)
+  {x:19,y:3,zone:'heiwa'},{x:23,y:5,zone:'heiwa'},{x:25,y:16,zone:'heiwa'},
+  {x:21,y:13,zone:'heiwa'},
+  // kokkai zone (x27-39)
+  {x:31,y:2,zone:'kokkai'},{x:36,y:3,zone:'kokkai'},{x:32,y:16,zone:'kokkai'},
+  {x:36,y:5,zone:'kokkai'},{x:37,y:14,zone:'kokkai'},{x:32,y:25,zone:'kokkai'},
+];
+
+// NPC位置
+const NPC_POSITIONS = [
+  {x:10,y:2,id:'npc_start'},{x:2,y:17,id:'npc_shuken'},
+  {x:34,y:3,id:'npc_kokkai'},{x:34,y:17,id:'npc_kokkai'},
+];
+
+// サイン位置
+const SIGN_POSITIONS = [
+  {x:3,y:4,id:'sign_intro'},{x:3,y:19,id:'sign_shuken'},
+  {x:15,y:19,id:'sign_jinken'},{x:23,y:19,id:'sign_heiwa'},
+  {x:27,y:18,id:'sign_boss'},{x:27,y:4, id:'sign_kokkai'},
+];
+
+// ゾーン境界 (x範囲)
+function getZoneByPos(x,y){
+  if(x<=8) return 'shuken';
+  if(x<=17) return 'jinken';
+  if(x<=27) return 'heiwa';
+  return 'kokkai';
+}
+const ZONE_NAMES_MAP = {shuken:'国民主権の聖地',jinken:'基本的人権の森',heiwa:'平和主義の岬',kokkai:'国会の大城'};
+
+// ============================================================
+// GAME STATE
+// ============================================================
+let GS = {
+  hp:100, maxHp:100, exp:0, expNext:100, level:1, gold:0,
+  badges:[], openedChests:[], defeatedEnemies:[],
+  questProgress:{shuken:0,jinken:0,heiwa:0,kokkai:0},
+  questDone:{shuken:false,jinken:false,heiwa:false,kokkai:false},
+  bossDefeated:false, gameCleared:false,
+  px:8, py:12,  // プレイヤー位置（中央道路上）
+  currentZone:'shuken',
+  narrating:false,
+};
+let activeScreen = 's-title';
+let narrQueue = [];
+let narrTimer = null;
+let chestQStates = {}; // 宝箱ごとの問題進捗
+
+// バトル状態
+let BS = {
+  enemy:null, qIdx:0, heroHp:0, enemyHp:0, answered:false, wasOk:false
+};
+
+// ミッション状態
+let MS = {
+  zone:'', questions:[], idx:0, correct:0, chestKey:''
+};
+
+// ============================================================
+// CANVAS SETUP
+// ============================================================
+let canvas, ctx, miniCanvas, miniCtx;
+let VISIBLE_W, VISIBLE_H, camX, camY;
+
+function initCanvas(){
+  canvas = document.getElementById('map-canvas');
+  miniCanvas = document.getElementById('mini-canvas');
+  ctx = canvas.getContext('2d');
+  miniCtx = miniCanvas.getContext('2d');
+  initCharImages();
+  resizeCanvas();
+  window.addEventListener('resize', resizeCanvas);
+}
+
+
+// SVGキャラをCanvasで使うためのImage変換
+function initCharImages(){
+  const svgEl = document.getElementById('char-hero');
+  if(!svgEl) return;
+  const svgNS='http://www.w3.org/2000/svg';
+  const wrapper = document.createElementNS(svgNS,'svg');
+  wrapper.setAttribute('xmlns','http://www.w3.org/2000/svg');
+  wrapper.setAttribute('width','40'); wrapper.setAttribute('height','70');
+  wrapper.setAttribute('viewBox','0 0 40 70');
+  const use = document.createElementNS(svgNS,'use');
+  use.setAttribute('href','#char-hero');
+  wrapper.appendChild(use);
+  // defs をコピー
+  const defsEl = document.querySelector('svg defs');
+  if(defsEl){ const d=defsEl.cloneNode(true); wrapper.insertBefore(d, wrapper.firstChild); }
+  const serialized = new XMLSerializer().serializeToString(wrapper);
+  const blob = new Blob([serialized],{type:'image/svg+xml'});
+  const url = URL.createObjectURL(blob);
+  const img = new Image();
+  img.onload=()=>{ window._heroImg=img; };
+  img.src=url;
+}
+
+function resizeCanvas(){
+  const gameEl = document.getElementById('s-game');
+  const hudH = document.querySelector('.hud-top')?.offsetHeight || 60;
+  const narrH = document.querySelector('.narration-box')?.offsetHeight || 80;
+  const sideW = 220;
+  const availW = gameEl.offsetWidth - sideW;
+  const availH = gameEl.offsetHeight - hudH - narrH;
+
+  // タイルサイズを計算
+  const ts = Math.min(Math.floor(availW / 20), Math.floor(availH / 14), TILE_S);
+  VISIBLE_W = Math.floor(availW / ts);
+  VISIBLE_H = Math.floor(availH / ts);
+  canvas.width = VISIBLE_W * ts;
+  canvas.height = VISIBLE_H * ts;
+  canvas._ts = ts;
+  drawMap();
+}
+
+// ============================================================
+// DRAW MAP
+// ============================================================
+function drawMap(){
+  if(!ctx) return;
+  const ts = canvas._ts || TILE_S;
+  const hw = Math.floor(VISIBLE_W/2), hh = Math.floor(VISIBLE_H/2);
+  camX = Math.max(0, Math.min(GS.px - hw, MAP_W - VISIBLE_W));
+  camY = Math.max(0, Math.min(GS.py - hh, MAP_H - VISIBLE_H));
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+
+  for(let ty=0; ty<VISIBLE_H; ty++){
+    for(let tx=0; tx<VISIBLE_W; tx++){
+      const mx = tx+camX, my = ty+camY;
+      if(mx<0||mx>=MAP_W||my<0||my>=MAP_H) continue;
+      const tile = MAP[my][mx];
+      const cfg = TILE_CONFIG[tile] || TILE_CONFIG[T.GRASS];
+
+      // 背景
+      ctx.fillStyle = cfg.bg;
+      ctx.fillRect(tx*ts, ty*ts, ts, ts);
+
+      // グリッド線（微細）
+      ctx.strokeStyle='rgba(255,255,255,.08)';
+      ctx.strokeRect(tx*ts+.5, ty*ts+.5, ts-1, ts-1);
+
+      // 絵文字タイル
+      if(cfg.emoji){
+        ctx.font = `${Math.floor(ts*.7)}px serif`;
+        ctx.textAlign='center'; ctx.textBaseline='middle';
+        ctx.fillText(cfg.emoji, tx*ts+ts/2, ty*ts+ts/2+1);
+      }
+    }
+  }
+
+  // プレイヤー描画
+  const px = GS.px-camX, py = GS.py-camY;
+  if(px>=0&&px<VISIBLE_W&&py>=0&&py<VISIBLE_H){
+    // 光輪
+    const grd = ctx.createRadialGradient(
+      px*ts+ts/2, py*ts+ts/2, ts*0.1,
+      px*ts+ts/2, py*ts+ts/2, ts*0.9
+    );
+    grd.addColorStop(0,'rgba(99,102,241,.55)');
+    grd.addColorStop(1,'rgba(99,102,241,0)');
+    ctx.fillStyle=grd;
+    ctx.beginPath();
+    ctx.arc(px*ts+ts/2, py*ts+ts/2, ts*.9, 0, Math.PI*2);
+    ctx.fill();
+    // SVG勇者をCanvasに描画
+    if(window._heroImg && window._heroImg.complete){
+      const iw=ts*1.1, ih=ts*1.4;
+      ctx.drawImage(window._heroImg, px*ts+ts/2-iw/2, py*ts+ts/2-ih*.65, iw, ih);
+    } else {
+      ctx.font=`${Math.floor(ts*.75)}px serif`;
+      ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.fillText('🧙', px*ts+ts/2, py*ts+ts/2);
+    }
+  }
+
+  // 宝箱のグロウ（未開封）
+  for(let ty2=0; ty2<VISIBLE_H; ty2++){
+    for(let tx2=0; tx2<VISIBLE_W; tx2++){
+      const mx=tx2+camX,my=ty2+camY;
+      if(mx<0||mx>=MAP_W||my<0||my>=MAP_H) continue;
+      if(MAP[my][mx]===T.CHEST){
+        const pulse = .5+.5*Math.sin(Date.now()/600);
+        ctx.shadowColor='rgba(245,200,66,.7)';
+        ctx.shadowBlur=8*pulse;
+        ctx.font=`${Math.floor((canvas._ts||TILE_S)*.7)}px serif`;
+        ctx.textAlign='center'; ctx.textBaseline='middle';
+        ctx.fillText('📦',tx2*(canvas._ts||TILE_S)+(canvas._ts||TILE_S)/2,ty2*(canvas._ts||TILE_S)+(canvas._ts||TILE_S)/2+1);
+        ctx.shadowBlur=0;
+      }
+    }
+  }
+
+  drawMiniMap();
+}
+
+function drawMiniMap(){
+  if(!miniCtx) return;
+  const mw=196, mh=120;
+  const tw=mw/MAP_W, th=mh/MAP_H;
+  miniCtx.clearRect(0,0,mw,mh);
+  for(let my=0;my<MAP_H;my++){
+    for(let mx=0;mx<MAP_W;mx++){
+      const t=MAP[my][mx];
+      let col;
+      if(t===T.GRASS||t===T.FLOWER||t===T.RUIN) col='#2d5a1b';
+      else if(t===T.ROAD||t===T.BRIDGE) col='#b8a070';
+      else if(t===T.TREE) col='#1a4010';
+      else if(t===T.WATER) col='#1a4a8a';
+      else if(t===T.MOUNTAIN) col='#1a1410';
+      else if(t===T.CHEST) col='#5a4800';
+      else if(t===T.WALL||t===T.BOSS_DOOR) col='#180820';
+      else if(t===T.FLOOR||t===T.BOSS_ROOM) col='#1a0a2a';
+      else col='#111';
+      miniCtx.fillStyle=col;
+      miniCtx.fillRect(mx*tw,my*th,Math.ceil(tw),Math.ceil(th));
+    }
+  }
+  // プレイヤー点
+  miniCtx.fillStyle='#a78bfa';
+  miniCtx.beginPath();
+  miniCtx.arc(GS.px*tw+tw/2, GS.py*th+th/2, 3, 0, Math.PI*2);
+  miniCtx.fill();
+  // ビューポート枠
+  const vx=camX*tw, vy=camY*th;
+  const vw=VISIBLE_W*tw, vh=VISIBLE_H*th;
+  miniCtx.strokeStyle='rgba(196,147,58,.6)';
+  miniCtx.lineWidth=1;
+  miniCtx.strokeRect(vx,vy,vw,vh);
+}
+
+// ============================================================
+// MOVEMENT
+// ============================================================
+let moveInterval = null;
+let keysDown = {};
+
+document.addEventListener('keydown', e=>{
+  if(activeScreen !== 's-game') return;
+  keysDown[e.key]=true;
+  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','w','a','s','d','W','A','S','D'].includes(e.key)) e.preventDefault();
+  if((e.key===' '||e.key==='Enter') && activeScreen==='s-game'){
+    e.preventDefault(); interactNearby();
+  }
+  if(e.key==='F5'){ e.preventDefault(); saveGame(); narrate('💾 ゲームをセーブしました！'); }
+});
+document.addEventListener('keyup', e=>{ delete keysDown[e.key]; });
+
+// 連続移動
+setInterval(()=>{
+  if(activeScreen!=='s-game') return;
+  let dx=0, dy=0;
+  if(keysDown['ArrowUp']||keysDown['w']||keysDown['W']) dy=-1;
+  else if(keysDown['ArrowDown']||keysDown['s']||keysDown['S']) dy=1;
+  if(keysDown['ArrowLeft']||keysDown['a']||keysDown['A']) dx=-1;
+  else if(keysDown['ArrowRight']||keysDown['d']||keysDown['D']) dx=1;
+  if(dx||dy) movePlayer(dx,dy);
+}, 140);
+
+
+let stepCount = 0;
+function randomEncounter(tileType, zone){
+  // 草地・床タイルでのみ発生。移動ごとに判定
+  if(tileType !== T.GRASS && tileType !== T.FLOOR && tileType !== T.FLOWER && tileType !== T.RUIN) return;
+  stepCount++;
+  // 4歩に1回判定（約25%の確率）
+  if(stepCount % 4 !== 0) return;
+  if(Math.random() > 0.35) return; // 35%確率
+  const zoneKey = zone || GS.currentZone;
+  const available = ENEMIES.filter(e => !e.isBoss && e.zone === zoneKey);
+  if(available.length === 0) return;
+  const enemy = available[Math.floor(Math.random()*available.length)];
+  // エンカウント演出
+  flashEncounter();
+  setTimeout(()=>{ startBattle(enemy, ''); }, 700);
+}
+
+function flashEncounter(){
+  const fl = document.createElement('div');
+  fl.style.cssText = 'position:fixed;inset:0;background:white;z-index:800;pointer-events:none;opacity:0;transition:opacity .15s';
+  document.body.appendChild(fl);
+  requestAnimationFrame(()=>{ fl.style.opacity='0.8'; });
+  setTimeout(()=>{ fl.style.opacity='0'; setTimeout(()=>fl.remove(),200); }, 200);
+  narrate('⚔ 敵が現れた！', '⚠', '');
+}
+
+function movePlayer(dx,dy){
+  const nx=GS.px+dx, ny=GS.py+dy;
+  if(nx<0||nx>=MAP_W||ny<0||ny>=MAP_H) return;
+  const tile=MAP[ny][nx];
+  const cfg=TILE_CONFIG[tile];
+  if(!cfg||!cfg.passable) return;
+  // ボス部屋チェック
+  if(tile===T.BOSS_DOOR){
+    const allDone=Object.values(GS.questDone).every(v=>v);
+    if(!allDone){ narrate('⚠ まだ封印が残っている。四つの聖地を全て巡ってから来い！'); return; }
+  }
+  GS.px=nx; GS.py=ny;
+  // ゾーン更新
+  const newZone=getZoneByPos(nx,ny);
+  if(newZone!==GS.currentZone){
+    GS.currentZone=newZone;
+    document.getElementById('areaName').textContent=ZONE_NAMES_MAP[newZone]||'自由の王国';
+  }
+  requestAnimationFrame(()=>drawMap());
+  // ランダムエンカウント（草地・床タイルを歩くと確率で戦闘）
+  randomEncounter(tile, newZone);
+}
+
+// ============================================================
+// INTERACT
+// ============================================================
+function interactNearby(){
+  const {px,py}=GS;
+  const dirs=[[0,0],[0,-1],[0,1],[-1,0],[1,0]];
+  for(const [dx,dy] of dirs){
+    const x=px+dx,y=py+dy;
+    if(x<0||x>=MAP_W||y<0||y>=MAP_H) continue;
+    const tile=MAP[y][x];
+    if(tile===T.CHEST){
+      openChest(x,y); return;
+    }
+    if(tile===T.NPC){
+      const npc=NPC_POSITIONS.find(n=>n.x===x&&n.y===y);
+      if(npc) openNpcDialog(npc.id); return;
+    }
+    if(tile===T.SIGN){
+      const sign=SIGN_POSITIONS.find(s=>s.x===x&&s.y===y);
+      if(sign) openSignDialog(sign.id); return;
+    }
+    if(tile===T.BOSS_ROOM||tile===T.BOSS_DOOR){
+      if(Object.values(GS.questDone).every(v=>v)){
+        startBossBattle(); return;
+      }
+    }
+  }
+  narrate('近くに調べられるものがない。宝箱を探して近づいてみよう。');
+}
+
+function openChest(x,y){
+  const key=`${x}_${y}`;
+  if(GS.openedChests.includes(key)){ narrate('この宝箱はもう開けた。空っぽだ。'); return; }
+  const chestInfo=CHEST_POSITIONS.find(c=>c.x===x&&c.y===y);
+  const zone=chestInfo?chestInfo.zone:GS.currentZone;
+  // 60%問題、40%敵
+  const rand=Math.random();
+  if(rand<0.5){
+    startMission(zone,key);
+  } else {
+    const enemies=ENEMIES.filter(e=>e.zone===zone&&!GS.defeatedEnemies.includes(e.name));
+    if(enemies.length>0){
+      const enemy=enemies[Math.floor(Math.random()*enemies.length)];
+      MAP[y][x]=T.CHEST_OPEN; // 宝箱は開いたまま
+      GS.openedChests.push(key);
+      startBattle(enemy,key);
+    } else {
+      startMission(zone,key);
+    }
+  }
+}
+
+function openNpcDialog(id){
+  const dlg=NPC_DIALOGS[id];
+  if(!dlg) return;
+  let lineIdx=0;
+  showDialog(dlg.name, dlg.lines[0], [{text:'つぎへ ▶', action:()=>{
+    lineIdx++;
+    if(lineIdx<dlg.lines.length){
+      document.getElementById('dlgText').textContent=dlg.lines[lineIdx];
+    } else {
+      closeDialog();
+    }
+  }},{text:'閉じる',action:closeDialog}]);
+}
+
+function openSignDialog(id){
+  const text=SIGN_TEXTS[id]||'';
+  showDialog('案内板', text, [{text:'了解！',action:closeDialog}]);
+}
+
+// ============================================================
+// DIALOG
+// ============================================================
+function showDialog(speaker, text, choices){
+  document.getElementById('dlgSpeaker').textContent=speaker;
+  document.getElementById('dlgText').textContent=text;
+  const el=document.getElementById('dlgChoices');
+  el.innerHTML='';
+  choices.forEach(c=>{
+    const btn=document.createElement('button');
+    btn.className='dialog-btn'; btn.textContent=c.text;
+    btn.addEventListener('click',c.action);
+    el.appendChild(btn);
+  });
+  showScreen('s-dialog');
+  document.getElementById('dialogOverlay').onclick=closeDialog;
+}
+function closeDialog(){ showScreen('s-game'); }
+
+// ============================================================
+// MISSION (宝箱問題)
+// ============================================================
+function startMission(zone, chestKey){
+  const qs=QUESTIONS[zone];
+  if(!qs||qs.length===0){ narrate('この宝箱は空だった。'); return; }
+
+  // その宝箱でまだ出していない問題
+  if(!chestQStates[chestKey]) chestQStates[chestKey]={done:[]};
+  const remaining=qs.filter((_,i)=>!chestQStates[chestKey].done.includes(i));
+  if(remaining.length===0){
+    // 全問やった：開封済みに
+    MAP[parseInt(chestKey)>>8||0][0]=T.CHEST_OPEN;
+    const [cx,cy]=chestKey.split('_').map(Number);
+    MAP[cy][cx]=T.CHEST_OPEN;
+    GS.openedChests.push(chestKey);
+    narrate('この宝箱の知恵はすべて学んだ。'); return;
+  }
+
+  // 2〜3問を出す
+  const count=Math.min(3,remaining.length);
+  const selected=[];
+  const pool=[...Array(qs.length).keys()].filter(i=>!chestQStates[chestKey].done.includes(i));
+  while(selected.length<count&&pool.length>0){
+    const i=Math.floor(Math.random()*pool.length);
+    selected.push(pool.splice(i,1)[0]);
+  }
+  MS = {
+    zone, questions:selected.map(i=>({...qs[i],origIdx:i})),
+    idx:0, correct:0, chestKey
+  };
+  const zoneInfo=ZONES.find(z=>z.id===zone);
+  const tag=document.getElementById('mZoneTag');
+  tag.className='mission-zone-tag '+(zoneInfo?zoneInfo.tag:'');
+  tag.textContent=zoneInfo?zoneInfo.name:'ZONE';
+  renderMission();
+  showScreen('s-mission');
+}
+
+function renderMission(){
+  const q=MS.questions[MS.idx];
+  document.getElementById('mQNum').textContent=`Q${MS.idx+1} / ${MS.questions.length}`;
+  document.getElementById('mProg').textContent=`正解 ${MS.correct}`;
+  document.getElementById('mQText').innerHTML=q.q;
+  document.getElementById('mFb').className='mission-fb';
+  document.getElementById('mNextBtn').style.display='none';
+  const opts=document.getElementById('mOpts');
+  opts.innerHTML='';
+  q.opts.forEach((opt,i)=>{
+    const btn=document.createElement('button');
+    btn.className='m-opt'; btn.innerHTML=opt;
+    btn.addEventListener('click',()=>answerMission(i));
+    opts.appendChild(btn);
+  });
+}
+
+function answerMission(oi){
+  const q=MS.questions[MS.idx];
+  const ok=(oi===q.ans);
+  if(ok) MS.correct++;
+  document.querySelectorAll('.m-opt').forEach((b,i)=>{
+    b.classList.add('off');
+    if(i===q.ans) b.classList.add('ok');
+  });
+  if(!ok) document.querySelectorAll('.m-opt')[oi].classList.add('ng');
+  const fb=document.getElementById('mFb');
+  fb.className='mission-fb show '+(ok?'ok':'ng');
+  fb.innerHTML=ok?`⭕ ${q.ok}`:`❌ ${q.ng}`;
+  if(q.law) fb.innerHTML+=`<br><span style="font-size:.68rem;opacity:.7">📜 ${q.law}</span>`;
+  // 経験値
+  if(ok){ GS.exp+=15; GS.gold+=8; checkLevelUp(); syncHUD(); }
+  else { GS.hp=Math.max(1,GS.hp-8); syncHUD(); }
+  // 問題インデックスを記録
+  if(!chestQStates[MS.chestKey]) chestQStates[MS.chestKey]={done:[]};
+  chestQStates[MS.chestKey].done.push(MS.questions[MS.idx].origIdx);
+  document.getElementById('mNextBtn').style.display='block';
+}
+
+function initMNextBtn(){
+  document.getElementById('mNextBtn').addEventListener('click',()=>{
+    MS.idx++;
+    if(MS.idx>=MS.questions.length){
+      finishMission();
+    } else {
+      renderMission();
+    }
+  });
+}
+
+function finishMission(){
+  // 宝箱を開封済みに
+  const [cx,cy]=MS.chestKey.split('_').map(Number);
+  if(cx>=0&&cy>=0&&cy<MAP_H&&cx<MAP_W) MAP[cy][cx]=T.CHEST_OPEN;
+  if(!GS.openedChests.includes(MS.chestKey)) GS.openedChests.push(MS.chestKey);
+
+  // クエスト進捗更新
+  GS.questProgress[MS.zone]=(GS.questProgress[MS.zone]||0)+MS.correct;
+  const zoneQs=CHEST_POSITIONS.filter(c=>c.zone===MS.zone);
+  const totalChests=zoneQs.length;
+  const openedZone=GS.openedChests.filter(k=>{
+    const pos=CHEST_POSITIONS.find(c=>`${c.x}_${c.y}`===k);
+    return pos&&pos.zone===MS.zone;
+  }).length;
+  if(openedZone>=Math.ceil(totalChests*0.6)&&!GS.questDone[MS.zone]){
+    GS.questDone[MS.zone]=true;
+    GS.badges.push(ZONES.find(z=>z.id===MS.zone)?.name||MS.zone);
+    GS.gold+=100; GS.exp+=50; checkLevelUp(); syncHUD();
+    showDialog('📯 封印解除！',
+      `✨ ${ZONES.find(z=>z.id===MS.zone)?.name}の封印を解いた！バッジを手に入れた！`,
+      [{text:'続ける！',action:()=>{ closeDialog(); updateQuestLog(); saveGame(); }}]
+    );
+    return;
+  }
+  updateQuestLog(); saveGame();
+  showScreen('s-game');
+  const msg=MS.correct===MS.questions.length?'🎉 全問正解！素晴らしい！':
+    MS.correct>0?`📖 ${MS.correct}/${MS.questions.length}問正解。引き続き探索しよう！`:
+    '❌ 惜しかった！もう一度チャレンジしよう。';
+  narrate(msg);
+  drawMap();
+}
+
+// ============================================================
+// BATTLE
+// ============================================================
+
+function setBattleSprite(elId, svgId){
+  const el=document.getElementById(elId);
+  if(!el) return;
+  el.innerHTML=`<svg width="64" height="72" viewBox="0 0 40 70" xmlns="http://www.w3.org/2000/svg"><use href="#${svgId}"/></svg>`;
+}
+function startBattle(enemy, chestKey=''){
+  BS = {
+    enemy, qIdx:0,
+    heroHp:GS.hp, heroMaxHp:GS.maxHp,
+    enemyHp:enemy.maxHp, enemyMaxHp:enemy.maxHp,
+    answered:false, wasOk:false, chestKey,
+    allCorrect:true
+  };
+  setBattleSprite('bEnemySp', enemy.svgId||'char-enemy1');
+  document.getElementById('bEnemySp').className='b-sprite';
+  if(enemy.isBoss) document.getElementById('bEnemySp').classList.add('boss-enter');
+  document.getElementById('bEnemyName').textContent=enemy.name;
+  document.getElementById('bEnemyLabel').textContent=enemy.isBoss?'👑 BOSS':'⚔ ENEMY';
+  updateBattleHpBars();
+  renderBattleDots();
+  loadBattleQ();
+  showScreen('s-battle');
+  document.getElementById('battleStage').style.background=
+    enemy.isBoss?'linear-gradient(180deg,#1a001a 0%,#0a000a 60%)':
+    'linear-gradient(180deg,#0a0418 0%,#06030f 60%)';
+}
+
+function startBossBattle(){
+  const boss=ENEMIES.find(e=>e.isBoss);
+  if(!boss){ narrate('ボスはすでに倒された！'); return; }
+  narrate('⚠ 魔将軍カオシアが現れた！');
+  setTimeout(()=>startBattle(boss,'boss'),1000);
+}
+
+function loadBattleQ(){
+  BS.answered=false; BS.wasOk=false;
+  const q=BS.enemy.battles[BS.qIdx];
+  document.getElementById('bSceneText').innerHTML=`<div class="battle-scene-text">${q.q}</div><div class="battle-enemy-line">「${BS.enemy.story}」</div>`;
+  document.getElementById('bNextBtn').style.display='none';
+  const choices=document.getElementById('battleChoices');
+  choices.innerHTML='';
+  q.opts.forEach((opt,i)=>{
+    const btn=document.createElement('button');
+    btn.className='choice-btn';
+    btn.innerHTML=`<span class="c-letter">${String.fromCharCode(65+i)}</span>${opt}`;
+    btn.addEventListener('click',()=>answerBattle(i));
+    choices.appendChild(btn);
+  });
+  renderBattleDots();
+}
+
+function answerBattle(oi){
+  if(BS.answered) return;
+  BS.answered=true;
+  const q=BS.enemy.battles[BS.qIdx];
+  const ok=(oi===q.ans);
+  BS.wasOk=ok;
+  if(!ok) BS.allCorrect=false;
+  document.querySelectorAll('.choice-btn').forEach((b,i)=>{
+    b.classList.add('off');
+    if(q.opts.length>0&&i===q.ans) b.classList.add('reveal');
+  });
+  const chosen=document.querySelectorAll('.choice-btn')[oi];
+  chosen.classList.remove('off');
+  if(ok) chosen.classList.add('correct'); else chosen.classList.add('wrong');
+
+  const infoEl=document.getElementById('battleInfo');
+  if(ok){
+    // 攻撃アニメ（正解→勇者攻撃）
+    const heroSp=document.getElementById('bHeroSp');
+    const stage=document.getElementById('battleStage');
+    heroSp.classList.add('do-atk');
+    // 攻撃エフェクト：フラッシュ
+    setTimeout(()=>{
+      heroSp.classList.remove('do-atk');
+      document.getElementById('bEnemySp').classList.add('do-hit');
+      stage.classList.add('shake');
+      setTimeout(()=>{
+        document.getElementById('bEnemySp').classList.remove('do-hit');
+        stage.classList.remove('shake');
+      },500);
+    },350);
+    BS.enemyHp=Math.max(0,BS.enemyHp-q.dmg);
+    spawnDmg(q.dmg, true);
+    GS.exp+=q.dmg/2; GS.gold+=5; checkLevelUp(); syncHUD();
+    // 正解エフェクト
+    showBattleEffect('✨ 正解！', '#5ae890');
+    infoEl.innerHTML=`<span class="law-tag">📜 ${q.law}</span><div class="battle-ok">✔ ${q.ok}</div>`;
+  } else {
+    // 不正解→敵攻撃
+    document.getElementById('bEnemySp').classList.add('do-atk');
+    setTimeout(()=>{
+      document.getElementById('bEnemySp').classList.remove('do-atk');
+      document.getElementById('bHeroSp').classList.add('do-hit');
+      document.getElementById('battleStage').classList.add('hit-flash');
+      setTimeout(()=>{
+        document.getElementById('bHeroSp').classList.remove('do-hit');
+        document.getElementById('battleStage').classList.remove('hit-flash');
+      },500);
+    },350);
+    BS.heroHp=Math.max(0,BS.heroHp-BS.enemy.atk);
+    GS.hp=Math.max(1,GS.hp-BS.enemy.atk);
+    spawnDmg(BS.enemy.atk, false);
+    syncHUD();
+    showBattleEffect('💥 ダメージ！', '#ff5a7a');
+    infoEl.innerHTML=`<span class="law-tag">📜 ${q.law}</span><div class="battle-ng">✘ ${q.ng}</div>`;
+  }
+  updateBattleHpBars();
+  setTimeout(()=>{ document.getElementById('bNextBtn').style.display='block'; }, 600);
+}
+
+function initBNextBtn(){
+  document.getElementById('bNextBtn').addEventListener('click',advanceBattle);
+}
+
+function advanceBattle(){
+  if(BS.enemyHp<=0){ endBattle(true); return; }
+  if(BS.heroHp<=0){ endBattle(false); return; }
+  BS.qIdx++;
+  if(BS.qIdx>=BS.enemy.battles.length){ endBattle(true); return; }
+  loadBattleQ();
+}
+
+function endBattle(won){
+  if(won){
+    document.getElementById('bEnemySp').classList.add('do-die');
+    setTimeout(()=>showBattleResult(true), 900);
+    if(!GS.defeatedEnemies.includes(BS.enemy.name)){
+      GS.defeatedEnemies.push(BS.enemy.name);
+      GS.exp+=BS.enemy.maxHp/2; GS.gold+=30;
+      checkLevelUp(); syncHUD();
+    }
+    if(BS.enemy.isBoss&&!GS.bossDefeated){
+      GS.bossDefeated=true; GS.gameCleared=true;
+      GS.badges.push('👑 魔王討伐の勲章');
+      setTimeout(()=>startEnding(), 4000);
+    }
+  } else {
+    showBattleResult(false);
+  }
+}
+
+function showBattleResult(won){
+  const icon=document.getElementById('resultIcon');
+  const title=document.getElementById('resultTitle');
+  const table=document.getElementById('resultTable');
+  const btns=document.getElementById('resultBtns');
+  icon.textContent=won?(BS.enemy.isBoss?'🏆':'🎊'):'💔';
+  title.textContent=won?(BS.enemy.isBoss?'LEGENDARY VICTORY!':'Victory!'):' Defeated...';
+  title.style.color=won?'var(--gold2)':'var(--red)';
+  table.innerHTML=`
+    <div class="r-row"><span>結果</span><span class="r-val ${won?'ok':''}">${won?'✔ 勝利':'✘ 敗退'}</span></div>
+    <div class="r-row"><span>HP</span><span class="r-val">${GS.hp}/${GS.maxHp}</span></div>
+    <div class="r-row"><span>Lv</span><span class="r-val">Lv.${GS.level}</span></div>
+    <div class="r-row"><span>Gold</span><span class="r-val">💰${GS.gold}G</span></div>
+  `;
+  btns.innerHTML='';
+  if(!GS.gameCleared){
+    const b1=document.createElement('button');
+    b1.className='rbtn rbtn-gold'; b1.textContent='▶ 冒険を続ける';
+    b1.onclick=()=>{ showScreen('s-game'); drawMap(); narrate(won?'✨ 見事な勝利だ！冒険を続けよう！':'❌ やられた…しかし諦めるな！回復して再挑戦だ！'); };
+    btns.appendChild(b1);
+    if(!won){
+      const b2=document.createElement('button');
+      b2.className='rbtn rbtn-plain'; b2.textContent='🔄 再戦する';
+      b2.onclick=()=>startBattle(BS.enemy,BS.chestKey);
+      btns.appendChild(b2);
+    }
+  }
+  showScreen('s-battle-result');
+  saveGame();
+}
+
+
+function showBattleEffect(text, color){
+  const el = document.createElement('div');
+  el.style.cssText = `position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+    font-family:'Cinzel',serif;font-size:1.6rem;font-weight:800;color:${color};
+    text-shadow:0 0 20px ${color};pointer-events:none;z-index:50;
+    animation:effectPop .8s ease forwards;white-space:nowrap;`;
+  el.textContent = text;
+  document.getElementById('battleStage').appendChild(el);
+  setTimeout(()=>el.remove(), 900);
+}
+function spawnDmg(val, isEnemy){
+  const stage=document.getElementById('battleStage');
+  const el=document.createElement('div');
+  el.className='fdmg '+(isEnemy?'hero-dmg':'enemy-dmg');
+  el.textContent='-'+Math.round(val)+'!';
+  el.style.top='30%';
+  stage.appendChild(el);
+  setTimeout(()=>el.remove(), 1300);
+}
+
+function updateBattleHpBars(){
+  document.getElementById('bHeroHp').style.width=(BS.heroHp/BS.heroMaxHp*100)+'%';
+  document.getElementById('bHeroHpText').textContent=`${BS.heroHp}/${BS.heroMaxHp}`;
+  document.getElementById('bEnemyHp').style.width=(BS.enemyHp/BS.enemyMaxHp*100)+'%';
+  document.getElementById('bEnemyHpText').textContent=`${BS.enemyHp}/${BS.enemyMaxHp}`;
+}
+
+function renderBattleDots(){
+  const el=document.getElementById('bProgDots');
+  el.innerHTML='';
+  const fights=BS.enemy.battles;
+  fights.forEach((_,i)=>{
+    const d=document.createElement('div');
+    d.className='b-dot'+(i<BS.qIdx?' done':i===BS.qIdx?' cur':'');
+    el.appendChild(d);
+  });
+}
+
+// ============================================================
+// HUD / LEVEL UP
+// ============================================================
+function syncHUD(){
+  document.getElementById('hpBar').style.width=(GS.hp/GS.maxHp*100)+'%';
+  document.getElementById('hpVal').textContent=`${GS.hp}/${GS.maxHp}`;
+  document.getElementById('xpBar').style.width=(GS.exp/GS.expNext*100)+'%';
+  document.getElementById('xpVal').textContent=`${GS.exp}/${GS.expNext}`;
+  document.getElementById('lvBadge').textContent=`Lv. ${GS.level}`;
+  document.getElementById('goldDisplay').textContent=`💰 ${GS.gold}G`;
+  updateQuestLog();
+  updateBadges();
+}
+
+function checkLevelUp(){
+  while(GS.exp>=GS.expNext){
+    GS.exp-=GS.expNext;
+    GS.level++;
+    GS.expNext=GS.level*120;
+    GS.maxHp+=15; GS.hp=Math.min(GS.hp+20,GS.maxHp);
+    document.getElementById('lvupTable').innerHTML=`
+      <div class="lv-r"><span>レベル</span><span class="lv-plus">${GS.level-1} → ${GS.level}</span></div>
+      <div class="lv-r"><span>最大HP</span><span class="lv-plus">+15 → ${GS.maxHp}</span></div>
+    `;
+    document.getElementById('lvup-overlay').classList.add('show');
+  }
+}
+
+function initLvupClose(){
+  document.getElementById('lvupClose').addEventListener('click',()=>{
+    document.getElementById('lvup-overlay').classList.remove('show');
+  });
+}
+
+function updateQuestLog(){
+  const el=document.getElementById('questList');
+  el.innerHTML='';
+  ZONES.forEach(z=>{
+    const done=GS.questDone[z.id];
+    const opened=GS.openedChests.filter(k=>{
+      const pos=CHEST_POSITIONS.find(c=>`${c.x}_${c.y}`===k);
+      return pos&&pos.zone===z.id;
+    }).length;
+    const total=CHEST_POSITIONS.filter(c=>c.zone===z.id).length;
+    const li=document.createElement('div');
+    li.className='quest-item'+(done?' done':opened>0?' active':'');
+    li.textContent=`${done?'✅':opened>0?'🗺️':'🔒'} ${z.name} (${opened}/${total})`;
+    el.appendChild(li);
+  });
+  if(GS.bossDefeated){
+    const li=document.createElement('div');
+    li.className='quest-item done';
+    li.textContent='🏆 魔王討伐 完了！';
+    el.appendChild(li);
+  }
+}
+
+function updateBadges(){
+  const el=document.getElementById('badgeArea');
+  el.innerHTML=GS.badges.map(b=>`<span class="badge-chip">${b}</span>`).join('')||'<span style="font-size:.62rem;color:var(--ink3)">まだなし</span>';
+}
+
+// ============================================================
+// NARRATION
+// ============================================================
+function narrate(text, face='📜', name=''){
+  document.getElementById('narrFace').textContent=face;
+  document.getElementById('narrName').textContent=name;
+  const el=document.getElementById('narrText');
+  el.innerHTML='';
+  let i=0;
+  if(narrTimer) clearInterval(narrTimer);
+  narrTimer=setInterval(()=>{
+    if(i<text.length){ el.innerHTML=text.slice(0,++i)+'<span id="narr-cursor">█</span>'; }
+    else { clearInterval(narrTimer); narrTimer=null; }
+  },18);
+}
+
+// ============================================================
+// SAVE / LOAD
+// ============================================================
+function saveGame(){
+  try{
+    localStorage.setItem('kenpoQuestRPG',JSON.stringify({GS,chestQStates,MAP}));
+  }catch(e){}
+}
+
+function loadGame(){
+  try{
+    const raw=localStorage.getItem('kenpoQuestRPG');
+    if(!raw) return false;
+    const data=JSON.parse(raw);
+    GS=Object.assign(GS,data.GS);
+    chestQStates=data.chestQStates||{};
+    if(data.MAP) MAP=data.MAP;
+    return true;
+  }catch(e){ return false; }
+}
+
+function hasSave(){
+  return !!localStorage.getItem('kenpoQuestRPG');
+}
+
+// ============================================================
+// SCREEN MANAGEMENT
+// ============================================================
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  const el=document.getElementById(id);
+  if(el) el.classList.add('active');
+  activeScreen=id;
+}
+
+// ============================================================
+// TITLE
+// ============================================================
+function initTitle(){
+  // 星を生成
+  const stars=document.getElementById('titleStars');
+  stars.innerHTML='';
+  for(let i=0;i<120;i++){
+    const s=document.createElement('div');
+    s.className='title-star';
+    const sz=.5+Math.random()*2.5;
+    s.style.cssText=`width:${sz}px;height:${sz}px;left:${Math.random()*100}%;top:${Math.random()*100}%;animation-duration:${1+Math.random()*3}s;animation-delay:${Math.random()*3}s;`;
+    stars.appendChild(s);
+  }
+  document.getElementById('btnContinue').disabled=!hasSave();
+}
+
+// ============================================================
+// ENDING
+// ============================================================
+function startEnding(){
+  const stars=document.getElementById('endingStars');
+  stars.innerHTML='';
+  for(let i=0;i<150;i++){
+    const s=document.createElement('div');
+    s.className='title-star';
+    const sz=.5+Math.random()*3;
+    s.style.cssText=`width:${sz}px;height:${sz}px;left:${Math.random()*100}%;top:${Math.random()*100}%;animation-duration:${1+Math.random()*4}s;animation-delay:${Math.random()*4}s;background:hsl(${Math.random()*60+180},80%,80%);`;
+    stars.appendChild(s);
+  }
+  const scroll=document.getElementById('endingScroll');
+  scroll.innerHTML=`
+    <div class="ending-logo">⚔ 憲法クエスト ⚔</div>
+    <div style="font-size:.9rem;color:#8a7fb0;margin-bottom:20px;letter-spacing:.2em">LEGEND OF THE FREE KINGDOM</div>
+    <div style="font-size:1.1rem;color:#ccddff;margin-bottom:20px">― おめでとう！自由の王国に平和が戻った ―</div>
+    <div class="ending-sec">🏆 あなたの記録</div>
+    <div class="ending-item">レベル ${GS.level}</div>
+    <div class="ending-item">所持金 💰 ${GS.gold}G</div>
+    <div class="ending-item">バッジ ${GS.badges.length}個</div>
+    <div class="ending-sec">📚 学んだ憲法の知恵</div>
+    <div class="ending-item">👑 国民主権</div><div class="ending-desc">主権は国民にある（前文・第1条）</div>
+    <div class="ending-item">🌸 基本的人権の尊重</div><div class="ending-desc">侵すことのできない永久の権利（第11条〜）</div>
+    <div class="ending-item">🕊️ 平和主義</div><div class="ending-desc">戦争の放棄・戦力の不保持（第9条）</div>
+    <div class="ending-item">🏛️ 三権分立</div><div class="ending-desc">国会・内閣・裁判所で権力を分散（第41条〜）</div>
+    <div class="ending-sec">⚔ 倒した魔物たち</div>
+    ${GS.defeatedEnemies.map(n=>`<div class="ending-item">${n}</div>`).join('')}
+    <div class="ending-sec">🏅 獲得バッジ</div>
+    ${GS.badges.map(b=>`<div class="ending-item">${b}</div>`).join('')}
+    <div style="font-size:.85rem;color:#8a7fb0;margin-top:20px;line-height:2.4;text-align:center">
+      憲法はむずかしい言葉が多いけど、<br>
+      みんなが幸せに生きられる社会のためにある大切なものだよ。<br>
+      これからも憲法の精神を大切に。
+    </div>
+    <div class="ending-fin">THE END</div>
+  `;
+  showScreen('s-ending');
+}
+
+// ============================================================
+// ANIMATION LOOP
+// ============================================================
+let lastDraw=0;
+function animLoop(ts){
+  requestAnimationFrame(animLoop);
+  if(activeScreen==='s-game'&&ts-lastDraw>100){
+    lastDraw=ts;
+    drawMap();
+  }
+}
+
+// ============================================================
+// INIT
+// ============================================================
+document.addEventListener('DOMContentLoaded',()=>{
+  initMNextBtn();
+  initBNextBtn();
+  initLvupClose();
+  initTitle();
+  showScreen('s-title');
+  requestAnimationFrame(animLoop);
+
+  document.getElementById('btnNewGame').addEventListener('click',()=>{
+    // 新規ゲーム
+    GS={hp:100,maxHp:100,exp:0,expNext:100,level:1,gold:0,badges:[],
+      openedChests:[],defeatedEnemies:[],questProgress:{shuken:0,jinken:0,heiwa:0,kokkai:0},
+      questDone:{shuken:false,jinken:false,heiwa:false,kokkai:false},
+      bossDefeated:false,gameCleared:false,px:12,py:12,currentZone:'shuken'};
+    chestQStates={};
+    MAP=BASE_MAP.map(row=>[...row]);
+    showScreen('s-game');
+    syncHUD();
+    initCanvas();
+    setTimeout(()=>{ resizeCanvas(); drawMap(); },50);
+    setTimeout(()=>{
+      narrate('ようこそ、自由の王国へ！WASDキーで移動し、宝箱に近づいてSpaceキーで調べよう。長老の話を聞くために北へ進め！','🧙‍♂️','ナレーター');
+    },300);
+  });
+
+  document.getElementById('btnContinue').addEventListener('click',()=>{
+    if(loadGame()){
+      showScreen('s-game');
+      syncHUD();
+      initCanvas();
+      setTimeout(()=>{ resizeCanvas(); drawMap(); },50);
+      narrate('冒険を再開した。引き続き封印を解いて魔王を倒せ！');
+    }
+  });
+});
+</script>
+
+<!-- SVG Character Definitions (hidden) -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+  <defs>
+    <!-- 勇者（青髪ファンタジー少年） -->
+    <g id="char-hero">
+      <!-- 体 -->
+      <rect x="10" y="28" width="20" height="22" rx="4" fill="#3b4fc8"/>
+      <!-- マント -->
+      <path d="M8 30 Q5 42 10 50 L10 42z" fill="#6366f1"/>
+      <path d="M32 30 Q35 42 30 50 L30 42z" fill="#6366f1"/>
+      <!-- 腕 -->
+      <rect x="4" y="30" width="8" height="14" rx="3" fill="#3b4fc8"/>
+      <rect x="28" y="30" width="8" height="14" rx="3" fill="#3b4fc8"/>
+      <!-- 手 -->
+      <circle cx="8" cy="45" r="4" fill="#fcd5a0"/>
+      <circle cx="32" cy="45" r="4" fill="#fcd5a0"/>
+      <!-- 剣 -->
+      <rect x="33" y="20" width="3" height="22" rx="1" fill="#c0c0d0"/>
+      <rect x="30" y="28" width="9" height="3" rx="1" fill="#c8a020"/>
+      <rect x="34" y="16" width="2" height="6" rx="1" fill="#a0c0e0"/>
+      <!-- 脚 -->
+      <rect x="12" y="48" width="9" height="12" rx="3" fill="#1e3a8a"/>
+      <rect x="19" y="48" width="9" height="12" rx="3" fill="#1e3a8a"/>
+      <!-- 靴 -->
+      <rect x="10" y="57" width="11" height="5" rx="2" fill="#5a3010"/>
+      <rect x="19" y="57" width="11" height="5" rx="2" fill="#5a3010"/>
+      <!-- 首 -->
+      <rect x="17" y="22" width="6" height="8" rx="2" fill="#fcd5a0"/>
+      <!-- 頭 -->
+      <ellipse cx="20" cy="16" rx="12" ry="13" fill="#fcd5a0"/>
+      <!-- 髪（青） -->
+      <path d="M8 10 Q10 2 20 0 Q30 2 32 10 Q30 4 20 4 Q10 4 8 10z" fill="#2563eb"/>
+      <path d="M8 10 Q6 16 8 22 Q7 14 10 12z" fill="#2563eb"/>
+      <path d="M32 10 Q34 16 32 22 Q33 14 30 12z" fill="#2563eb"/>
+      <path d="M10 6 Q14 1 20 0 Q26 1 30 6 Q26 2 20 2 Q14 2 10 6z" fill="#1d4ed8"/>
+      <!-- 目 -->
+      <ellipse cx="15" cy="16" rx="3" ry="3.5" fill="white"/>
+      <ellipse cx="25" cy="16" rx="3" ry="3.5" fill="white"/>
+      <ellipse cx="15.5" cy="17" rx="2" ry="2.2" fill="#1d4ed8"/>
+      <ellipse cx="25.5" cy="17" rx="2" ry="2.2" fill="#1d4ed8"/>
+      <ellipse cx="16" cy="17" rx=".8" ry=".9" fill="#0a0a2a"/>
+      <ellipse cx="26" cy="17" rx=".8" ry=".9" fill="#0a0a2a"/>
+      <ellipse cx="14.5" cy="15.5" rx=".6" ry=".6" fill="white"/>
+      <ellipse cx="24.5" cy="15.5" rx=".6" ry=".6" fill="white"/>
+      <!-- まゆげ -->
+      <path d="M12 12 Q15 11 18 12" stroke="#1a3a8a" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+      <path d="M22 12 Q25 11 28 12" stroke="#1a3a8a" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+      <!-- 口 -->
+      <path d="M17 22 Q20 24 23 22" stroke="#c08060" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+      <!-- ほっぺ -->
+      <ellipse cx="13" cy="19" rx="2.5" ry="1.5" fill="rgba(255,150,120,.35)"/>
+      <ellipse cx="27" cy="19" rx="2.5" ry="1.5" fill="rgba(255,150,120,.35)"/>
+      <!-- 耳 -->
+      <ellipse cx="8.5" cy="16" rx="2.5" ry="3" fill="#fcd5a0"/>
+      <ellipse cx="31.5" cy="16" rx="2.5" ry="3" fill="#fcd5a0"/>
+      <!-- 光輪エフェクト -->
+      <ellipse cx="20" cy="62" rx="14" ry="3" fill="rgba(99,102,241,.25)"/>
+    </g>
+
+    <!-- 敵1: ドクサイの先兵（赤鬼） -->
+    <g id="char-enemy1">
+      <ellipse cx="20" cy="62" rx="14" ry="3" fill="rgba(239,68,68,.2)"/>
+      <rect x="9" y="30" width="22" height="24" rx="4" fill="#7f1d1d"/>
+      <path d="M7 32 Q3 44 9 52 L9 42z" fill="#991b1b"/>
+      <path d="M33 32 Q37 44 31 52 L31 42z" fill="#991b1b"/>
+      <rect x="3" y="32" width="8" height="14" rx="3" fill="#7f1d1d"/>
+      <rect x="29" y="32" width="8" height="14" rx="3" fill="#7f1d1d"/>
+      <circle cx="7" cy="47" r="4.5" fill="#9a3b1c"/>
+      <circle cx="33" cy="47" r="4.5" fill="#9a3b1c"/>
+      <!-- 爪 -->
+      <path d="M4 49 L3 55 M7 50 L7 56 M10 49 L11 55" stroke="#fbbf24" stroke-width="1.5" stroke-linecap="round"/>
+      <path d="M30 49 L29 55 M33 50 L33 56 M36 49 L37 55" stroke="#fbbf24" stroke-width="1.5" stroke-linecap="round"/>
+      <rect x="11" y="52" width="9" height="11" rx="3" fill="#6b1515"/>
+      <rect x="20" y="52" width="9" height="11" rx="3" fill="#6b1515"/>
+      <rect x="9" y="60" width="11" height="5" rx="2" fill="#3d0e0e"/>
+      <rect x="20" y="60" width="11" height="5" rx="2" fill="#3d0e0e"/>
+      <ellipse cx="20" cy="17" rx="14" ry="14" fill="#9a3b1c"/>
+      <!-- 角 -->
+      <path d="M10 8 L6 -2 L14 5z" fill="#fbbf24"/>
+      <path d="M30 8 L34 -2 L26 5z" fill="#fbbf24"/>
+      <ellipse cx="14" cy="18" rx="4" ry="4" fill="#fee2e2"/>
+      <ellipse cx="26" cy="18" rx="4" ry="4" fill="#fee2e2"/>
+      <ellipse cx="14.5" cy="18.5" rx="2.5" ry="2.5" fill="#ef4444"/>
+      <ellipse cx="26.5" cy="18.5" rx="2.5" ry="2.5" fill="#ef4444"/>
+      <ellipse cx="14.8" cy="18.8" rx="1" ry="1" fill="#1a0000"/>
+      <ellipse cx="26.8" cy="18.8" rx="1" ry="1" fill="#1a0000"/>
+      <path d="M14 26 Q17 29 20 27 Q23 29 26 26" stroke="#1a0000" stroke-width="1.5" fill="none"/>
+      <path d="M16 29 L17 32 M20 30 L20 33 M24 29 L23 32" stroke="#1a0000" stroke-width="1.2" stroke-linecap="round"/>
+    </g>
+
+    <!-- 敵2: クロゼル（紫の魔神） -->
+    <g id="char-enemy2">
+      <ellipse cx="20" cy="62" rx="14" ry="3" fill="rgba(167,139,250,.2)"/>
+      <path d="M6 28 Q8 40 6 55 Q10 48 10 38z" fill="#4c1d95"/>
+      <path d="M34 28 Q32 40 34 55 Q30 48 30 38z" fill="#4c1d95"/>
+      <rect x="9" y="28" width="22" height="26" rx="5" fill="#5b21b6"/>
+      <rect x="3" y="30" width="8" height="16" rx="3" fill="#5b21b6"/>
+      <rect x="29" y="30" width="8" height="16" rx="3" fill="#5b21b6"/>
+      <circle cx="7" cy="47" r="4" fill="#6d28d9"/>
+      <circle cx="33" cy="47" r="4" fill="#6d28d9"/>
+      <rect x="11" y="52" width="9" height="11" rx="3" fill="#4c1d95"/>
+      <rect x="20" y="52" width="9" height="11" rx="3" fill="#4c1d95"/>
+      <rect x="9" y="60" width="11" height="5" rx="2" fill="#2e1065"/>
+      <rect x="20" y="60" width="11" height="5" rx="2" fill="#2e1065"/>
+      <ellipse cx="20" cy="16" rx="13" ry="14" fill="#6d28d9"/>
+      <!-- 魔法のオーラ -->
+      <ellipse cx="20" cy="16" rx="16" ry="17" fill="none" stroke="rgba(167,139,250,.4)" stroke-width="2"/>
+      <!-- 目 -->
+      <ellipse cx="14" cy="16" rx="4" ry="4" fill="#1e1b4b"/>
+      <ellipse cx="26" cy="16" rx="4" ry="4" fill="#1e1b4b"/>
+      <ellipse cx="14" cy="16" rx="2.5" ry="2.5" fill="#a78bfa"/>
+      <ellipse cx="26" cy="16" rx="2.5" ry="2.5" fill="#a78bfa"/>
+      <ellipse cx="14" cy="16" rx="1" ry="1" fill="white"/>
+      <ellipse cx="26" cy="16" rx="1" ry="1" fill="white"/>
+      <path d="M16 23 Q20 26 24 23" stroke="#7c3aed" stroke-width="1.5" fill="none"/>
+      <!-- 触手 -->
+      <path d="M4 22 Q0 15 4 8" stroke="#7c3aed" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <path d="M36 22 Q40 15 36 8" stroke="#7c3aed" stroke-width="2" fill="none" stroke-linecap="round"/>
+    </g>
+
+    <!-- 敵3: ガルダ（緑ドラゴン） -->
+    <g id="char-enemy3">
+      <ellipse cx="20" cy="65" rx="16" ry="3" fill="rgba(74,222,128,.2)"/>
+      <!-- 翼 -->
+      <path d="M8 25 Q-4 10 2 0 Q8 15 12 22z" fill="#166534"/>
+      <path d="M32 25 Q44 10 38 0 Q32 15 28 22z" fill="#166534"/>
+      <!-- 尻尾 -->
+      <path d="M28 50 Q38 55 36 65 Q30 58 28 54z" fill="#15803d"/>
+      <!-- 体 -->
+      <ellipse cx="20" cy="40" rx="14" ry="18" fill="#15803d"/>
+      <!-- お腹 -->
+      <ellipse cx="20" cy="44" rx="9" ry="12" fill="#4ade80"/>
+      <!-- 腕 -->
+      <rect x="3" y="30" width="9" height="16" rx="4" fill="#15803d"/>
+      <rect x="28" y="30" width="9" height="16" rx="4" fill="#15803d"/>
+      <!-- 爪 -->
+      <path d="M4 46 L2 52 M7 47 L6 53 M10 46 L10 52" stroke="#fbbf24" stroke-width="1.5" stroke-linecap="round"/>
+      <path d="M30 46 L28 52 M33 47 L32 53 M36 46 L37 52" stroke="#fbbf24" stroke-width="1.5" stroke-linecap="round"/>
+      <!-- 頭 -->
+      <ellipse cx="20" cy="16" rx="13" ry="12" fill="#16a34a"/>
+      <!-- 角 -->
+      <path d="M14 6 L12 -2 Q15 2 17 6z" fill="#ca8a04"/>
+      <path d="M26 6 L28 -2 Q25 2 23 6z" fill="#ca8a04"/>
+      <!-- 目 -->
+      <ellipse cx="14" cy="15" rx="4" ry="3.5" fill="#fef08a"/>
+      <ellipse cx="26" cy="15" rx="4" ry="3.5" fill="#fef08a"/>
+      <ellipse cx="14" cy="15.5" rx="1.5" ry="2.5" fill="#1a0000"/>
+      <ellipse cx="26" cy="15.5" rx="1.5" ry="2.5" fill="#1a0000"/>
+      <!-- 鼻 -->
+      <ellipse cx="20" cy="21" rx="3" ry="2" fill="#15803d"/>
+      <circle cx="19" cy="21" r=".8" fill="#0d4020"/>
+      <circle cx="21" cy="21" r=".8" fill="#0d4020"/>
+      <!-- 口 -->
+      <path d="M14 24 Q20 28 26 24" stroke="#0d4020" stroke-width="1.5" fill="none"/>
+      <!-- 炎ブレス -->
+      <path d="M16 27 Q14 32 10 34" stroke="#f97316" stroke-width="2" fill="none" stroke-linecap="round" opacity=".7"/>
+    </g>
+
+    <!-- ボス: カオシア（暗黒魔将軍） -->
+    <g id="char-boss">
+      <!-- オーラ -->
+      <ellipse cx="20" cy="64" rx="18" ry="4" fill="rgba(99,102,241,.3)"/>
+      <!-- マント -->
+      <path d="M6 28 Q2 50 8 68 L12 56 Q10 42 14 32z" fill="#1e1b4b"/>
+      <path d="M34 28 Q38 50 32 68 L28 56 Q30 42 26 32z" fill="#1e1b4b"/>
+      <!-- 鎧 -->
+      <rect x="8" y="28" width="24" height="28" rx="5" fill="#312e81"/>
+      <!-- 胸の紋章 -->
+      <path d="M20 33 L22 39 L28 39 L23 43 L25 49 L20 45 L15 49 L17 43 L12 39 L18 39z" fill="#fbbf24" opacity=".8"/>
+      <!-- 肩鎧 -->
+      <rect x="2" y="26" width="10" height="10" rx="3" fill="#4338ca"/>
+      <rect x="28" y="26" width="10" height="10" rx="3" fill="#4338ca"/>
+      <rect x="3" y="30" width="8" height="16" rx="3" fill="#312e81"/>
+      <rect x="29" y="30" width="8" height="16" rx="3" fill="#312e81"/>
+      <!-- 手 -->
+      <circle cx="7" cy="47" r="4.5" fill="#1e1040"/>
+      <circle cx="33" cy="47" r="4.5" fill="#1e1040"/>
+      <!-- 脚 -->
+      <rect x="10" y="54" width="10" height="13" rx="3" fill="#1e1b4b"/>
+      <rect x="20" y="54" width="10" height="13" rx="3" fill="#1e1b4b"/>
+      <rect x="8" y="64" width="12" height="5" rx="2" fill="#0f0d2a"/>
+      <rect x="20" y="64" width="12" height="5" rx="2" fill="#0f0d2a"/>
+      <!-- 首 -->
+      <rect x="16" y="22" width="8" height="8" rx="2" fill="#1e1040"/>
+      <!-- 頭（兜） -->
+      <path d="M7 18 Q8 6 20 4 Q32 6 33 18 Q30 10 20 10 Q10 10 7 18z" fill="#312e81"/>
+      <ellipse cx="20" cy="18" rx="13" ry="12" fill="#1e1040"/>
+      <!-- 兜の装飾 -->
+      <path d="M12 8 L10 0 L16 6z" fill="#a78bfa"/>
+      <path d="M28 8 L30 0 L24 6z" fill="#a78bfa"/>
+      <rect x="15" y="4" width="10" height="4" rx="2" fill="#6366f1"/>
+      <!-- 目（光る） -->
+      <ellipse cx="14" cy="18" rx="4.5" ry="4" fill="#1a0a30"/>
+      <ellipse cx="26" cy="18" rx="4.5" ry="4" fill="#1a0a30"/>
+      <ellipse cx="14" cy="18" rx="2.5" ry="2.2" fill="#a78bfa"/>
+      <ellipse cx="26" cy="18" rx="2.5" ry="2.2" fill="#a78bfa"/>
+      <ellipse cx="14" cy="18" rx="1.2" ry="1" fill="white"/>
+      <ellipse cx="26" cy="18" rx="1.2" ry="1" fill="white"/>
+      <!-- 口（縫い目風） -->
+      <path d="M15 25 Q20 28 25 25" stroke="#6366f1" stroke-width="1.5" fill="none"/>
+      <path d="M16 25 L16 28 M20 26 L20 29 M24 25 L24 28" stroke="#4f46e5" stroke-width="1" stroke-linecap="round"/>
+      <!-- 魔力オーラ -->
+      <ellipse cx="20" cy="16" rx="17" ry="16" fill="none" stroke="rgba(99,102,241,.5)" stroke-width="2.5"/>
+      <ellipse cx="20" cy="16" rx="20" ry="19" fill="none" stroke="rgba(99,102,241,.2)" stroke-width="1.5"/>
+    </g>
+  </defs>
+</svg>
+
+</body>
+</html>
